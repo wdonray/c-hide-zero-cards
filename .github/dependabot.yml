@@ -10,6 +10,13 @@ updates:
       all-deps:
         patterns:
           - '*'
+    ignore:
+      # eslint-config-next 16.5.x caps its typescript peerOptional at
+      # <6.1.0, excluding the TypeScript 7 this repo uses, so the bump
+      # breaks npm ci with ERESOLVE. Held at 16.4.6 until a release
+      # widens the peer range; remove this ignore then.
+      - dependency-name: 'eslint-config-next'
+        versions: ['>=16.5.0']
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
