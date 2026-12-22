@@ -77,6 +77,18 @@ test.describe('card fan full values', () => {
         viewport: { width: vp.width, height: vp.height },
         hasTouch: vp.mobile,
         isMobile: vp.mobile,
+        // The hide-zeros micro-celebration transiently scales zero cards on
+        // toggle (250ms + 30ms-per-card stagger, down to scale 0.85), which
+        // shrinks their getBoundingClientRect() while scrollWidth stays
+        // unscaled: the clip assertion below then reads a false overflow
+        // of up to ~46px depending on when the measurement lands (the
+        // 800,502 hidden flake, 2026-12-22). This spec asserts the settled
+        // fan layout, so it runs in the app's own reduced-motion path
+        // (celebration skipped, same as zero-hidden-alignment.spec.ts) for
+        // deterministic measurement; the layout code under test is
+        // identical, and the celebration itself is covered in
+        // zero-state-and-autofocus.spec.ts.
+        reducedMotion: 'reduce',
       })
 
       test.beforeEach(async ({ page }) => {
