@@ -178,7 +178,8 @@ export default function AboutPage() {
         <p className="text-lg leading-relaxed text-[#6B5D4F] dark:text-[#C9BBA8]">
           Young students often read 3,743 as separate digits rather than as a sum of place values. Hiding the zeros
           strips the number down to 3, 7, 4, 3 so the class can talk about what each digit stands for. Then pulling the
-          3 card out reveals 3,000, and the connection clicks: the 3 was three thousand all along.
+          3 card out reveals 3,000, and the connection clicks: the 3 was three thousand all along. Zeros matter too: in
+          405 the zero holds the tens place empty, and without it the number would read as 45.
         </p>
       </section>
 

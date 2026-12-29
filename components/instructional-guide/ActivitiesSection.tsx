@@ -55,7 +55,8 @@ export function ActivitiesSection() {
             </h4>
             <p className="text-[#6B5D4F] dark:text-[#C9BBA8]">
               Toggle zero cards on/off to understand the difference between &ldquo;no digit&rdquo; and &ldquo;zero
-              digit&rdquo; in place value.
+              digit&rdquo; in place value. Try 405: the zero holds the tens place empty, and without it 405 would read
+              as 45.
             </p>
           </div>
         </div>

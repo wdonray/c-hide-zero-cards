@@ -74,6 +74,11 @@ export function ToolbarFeaturesSection() {
                 </li>
               </ul>
               <p className="text-sm text-[#6B5D4F] dark:text-[#C9BBA8] mt-2">
+                <span className="font-semibold text-[#2B2118] dark:text-[#FFF6EC]">Zero focus:</span> Turn on the Zero
+                focus switch in the same dropdown and every roll contains a zero, perfect for practicing numbers like
+                405.
+              </p>
+              <p className="text-sm text-[#6B5D4F] dark:text-[#C9BBA8] mt-2">
                 <span className="font-semibold text-[#2B2118] dark:text-[#FFF6EC]">Reset to default:</span> Click the
                 reset button to return to the original range setting.
               </p>
@@ -109,8 +114,10 @@ export function ToolbarFeaturesSection() {
               </h4>
               <p className="text-[#6B5D4F] dark:text-[#C9BBA8]">
                 Toggle between <strong className="text-[#2B2118] dark:text-[#FFF6EC]">showing/hiding zero cards</strong>
-                . When hidden, only non-zero digits are visible. When shown, the complete number structure including
-                placeholder zeros is displayed.
+                . Hiding removes the zero cards in place and nothing moves, so students can focus on the digits that are
+                left. A zero inside a number still shows: hide the zeros in 405 and it still reads 405, because the 400
+                card behind the hidden card is uncovered. Show the zero cards again to see the complete number
+                structure, placeholder zeros included.
               </p>
             </div>
             <div className="flex flex-col gap-2 flex-shrink-0">
