@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
+import { isNetworkFailureMessage } from './sentry-filters'
 
 export type ReportErrorOptions = {
   /** Where the error happened, e.g. 'VersionInfo.poll' */
@@ -16,20 +17,11 @@ export type ReportErrorOptions = {
  * drops mid-request, and that says nothing about the app.
  */
 
-// Browsers report a dropped request as a TypeError, but the message
-// differs per browser: Chrome/Edge use "Failed to fetch", Safari uses
-// "Load failed", Firefox uses "NetworkError when attempting to fetch
-// resource.". Sentry's fetch instrumentation (enhanceFetchErrorMessages,
-// on by default) rewrites the message before re-throwing, appending the
-// request host in parentheses: "Failed to fetch (hidezerocards.org)".
-// Match the base message with that optional suffix, so a network
-// failure is never reported no matter which browser threw it or what
-// the SDK did to the message (Sentry HIDE-ZERO-CARDS-7, GitHub #165).
-const NETWORK_FAILURE_MESSAGE =
-  /^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)( \([^)]+\))?$/
-
+// The network-failure message match lives in lib/sentry-filters.ts,
+// shared with the beforeSend filter so caught errors (here) and
+// uncaught ones (SDK global handlers) drop the exact same class.
 function isNetworkFailure(error: unknown): boolean {
-  return error instanceof TypeError && NETWORK_FAILURE_MESSAGE.test(error.message)
+  return error instanceof TypeError && isNetworkFailureMessage(error.message)
 }
 
 export function reportError(error: unknown, options: ReportErrorOptions = {}): void {
