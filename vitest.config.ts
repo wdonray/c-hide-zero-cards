@@ -13,7 +13,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     css: false,
-    exclude: ['e2e/**', 'node_modules/**'],
+    exclude: ['e2e/**', 'bombadil/**', 'node_modules/**'],
     coverage: {
       provider: 'v8',
       // 100% across the board. CI fails if coverage drops.

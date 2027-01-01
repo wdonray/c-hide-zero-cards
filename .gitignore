@@ -43,3 +43,7 @@ SEO_STRATEGY.md
 # Playwright
 /test-results/
 /playwright-report/
+
+# Bombadil traces
+bombadil-trace.bin
+bombadil-server.log
