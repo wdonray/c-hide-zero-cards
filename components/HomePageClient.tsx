@@ -246,7 +246,7 @@ export function HomePageClient() {
           >
             {!inputNumber && (
               <p
-                className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-[20px] font-semibold text-[#6B5D4F] dark:text-[#C9BBA8]"
+                className="pointer-events-none absolute top-1/2 left-1/2 w-max max-w-[calc(100vw-4rem)] -translate-x-1/2 -translate-y-1/2 px-10 py-8 text-center text-[28px] leading-[1.35] font-semibold text-[#6B5D4F] max-md:px-8 max-md:py-6 max-md:text-[24px] dark:text-[#C9BBA8]"
                 style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
               >
                 Type a number or tap Roll
