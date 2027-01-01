@@ -9,7 +9,7 @@ describe('PrivacyPolicyPage', () => {
 
   it('renders the main heading and effective date', () => {
     render(<PrivacyPolicyPage />)
-    expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Privacy policy' })).toBeInTheDocument()
     expect(screen.getByText(/Effective date:/)).toBeInTheDocument()
   })
 
@@ -35,6 +35,20 @@ describe('PrivacyPolicyPage', () => {
     expect(screen.getByText(/raw IP address is never stored/i)).toBeInTheDocument()
   })
 
+  it('discloses theme and session storage, with no welcome dialog mention', () => {
+    const { container } = render(<PrivacyPolicyPage />)
+    expect(screen.getByText(/light or dark theme choice/i)).toBeInTheDocument()
+    expect(screen.getByText(/session storage remembers which pages/i)).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(/welcome dialog/i)
+  })
+
+  it('discloses the coffee and GitHub third parties and where payments happen', () => {
+    render(<PrivacyPolicyPage />)
+    expect(screen.getByText(/Buy Me a Coffee\./)).toBeInTheDocument()
+    expect(screen.getByText(/loads the list of\s+releases from GitHub/i)).toBeInTheDocument()
+    expect(screen.getByText(/never sees your card details/i)).toBeInTheDocument()
+  })
+
   it('links to the public analytics page', () => {
     render(<PrivacyPolicyPage />)
     const link = screen.getByRole('link', { name: /analytics page/i })
@@ -50,7 +64,7 @@ describe('PrivacyPolicyPage', () => {
 
   it('has correct metadata', async () => {
     const meta = await metadata
-    expect(meta.title).toContain('Privacy Policy')
+    expect(meta.title).toContain('Privacy policy')
     expect(meta.alternates?.canonical).toBe('/privacy')
   })
 

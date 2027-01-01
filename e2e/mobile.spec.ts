@@ -91,18 +91,18 @@ test.describe('mobile core flows', () => {
 
     // Hiding blanks the zero card in place (visibility:hidden keeps its
     // position and size); the card is never removed, so the count stays 4.
-    await page.getByTitle('Hide zero cards', { exact: true }).click()
+    await page.getByTitle('Hide zeros', { exact: true }).click()
     await expect(cards.getByText('000', { exact: true })).toBeHidden()
     await expect(cards.locator(':scope > div')).toHaveCount(4)
 
-    await page.getByTitle('Show zero cards', { exact: true }).click()
+    await page.getByTitle('Show zeros', { exact: true }).click()
     await expect(cards.getByText('000', { exact: true })).toBeVisible()
     await expect(cards.locator(':scope > div')).toHaveCount(4)
   })
 
   test('rolls a random number and shows its cards', async ({ page }) => {
     const input = page.getByPlaceholder('Type a number')
-    await page.getByRole('button', { name: 'Roll a random number' }).click()
+    await page.getByRole('button', { name: 'Roll, random number' }).click()
 
     await expect(input).not.toHaveValue('')
     const cards = page.getByRole('application', { name: 'Draggable place value cards' })
@@ -111,18 +111,18 @@ test.describe('mobile core flows', () => {
 
   test('sets the random range from the More menu', async ({ page }) => {
     const input = page.getByPlaceholder('Type a number')
-    const rollButton = page.getByRole('button', { name: 'Roll a random number' })
+    const rollButton = page.getByRole('button', { name: 'Roll, random number' })
 
     // Range settings live in the More sheet on mobile now.
     await page.getByRole('button', { name: 'More actions' }).click()
     const sheet = page.getByRole('dialog', { name: 'More actions' })
     await expect(sheet).toBeVisible()
 
-    await sheet.getByTitle('Set random number range', { exact: true }).click()
-    await expect(sheet.getByRole('button', { name: 'Up to 100', exact: true })).toBeVisible()
-    await sheet.getByRole('button', { name: 'Up to 100', exact: true }).click()
+    await sheet.getByTitle(/change random number range/).click()
+    await expect(sheet.getByRole('radio', { name: 'Up to 100', exact: true })).toBeVisible()
+    await sheet.getByRole('radio', { name: 'Up to 100', exact: true }).click()
     // Selecting a range collapses the inline mobile list.
-    await expect(sheet.getByRole('button', { name: 'Up to 100', exact: true })).toBeHidden()
+    await expect(sheet.getByRole('radio', { name: 'Up to 100', exact: true })).toBeHidden()
     await sheet.getByRole('button', { name: 'Close' }).click()
     await expect(sheet).toBeHidden()
 
@@ -143,10 +143,10 @@ test.describe('mobile core flows', () => {
     await expect(cardDivs).toHaveCount(4)
     const initialTransforms = await cardDivs.evaluateAll((els) => els.map((el) => (el as HTMLElement).style.transform))
 
-    const resetButton = page.getByTitle('Reset cards to original position', { exact: true })
+    const resetButton = page.getByTitle('Reset, return cards to the fan', { exact: true })
     await expect(resetButton).toBeDisabled()
 
-    await page.getByTitle('Randomize card position', { exact: true }).click()
+    await page.getByTitle('Mix, scatter the cards', { exact: true }).click()
     await expect(resetButton).toBeEnabled()
 
     await expect
@@ -168,44 +168,43 @@ test.describe('mobile core flows', () => {
 
   test('clears the input and the cards', async ({ page }) => {
     await page.getByPlaceholder('Type a number').fill('1234')
-    await page.getByTitle('Clear input number and reset cards', { exact: true }).click()
+    await page.getByTitle('Clear, remove the number', { exact: true }).click()
 
     await expect(page.getByPlaceholder('Type a number')).toHaveValue('')
-    await expect(page.getByText('Type a number above to see your cards!')).toHaveCount(0)
+    await expect(page.getByText('Type a number or tap Roll')).toBeVisible()
   })
 
   test('opens number forms showing all forms as stacked sections', async ({ page }) => {
     await page.getByPlaceholder('Type a number').fill('1234')
-    await page.getByTitle(/Number Forms/, { exact: false }).click()
+    await page.getByRole('button', { name: 'Forms, ways to write the number' }).click()
 
-    const dialog = page.getByRole('dialog', { name: /Number Forms/ })
+    const dialog = page.getByRole('dialog', { name: /Ways to write it/ })
     await expect(dialog).toBeVisible()
 
     // Mobile shows stacked sections, not tabs.
     await expect(dialog.getByRole('tablist')).toHaveCount(0)
-    for (const name of ['Word Form', 'Unit Form', 'Expanded Form', 'Standard Form']) {
+    for (const name of ['Word form', 'Unit form', 'Expanded form', 'Standard form']) {
       await expect(dialog.getByRole('heading', { name })).toBeVisible()
     }
 
     await expect(dialog.getByText('one thousand two hundred thirty-four')).toBeVisible()
     await expect(dialog.getByText('1,000 + 200 + 30 + 4')).toBeVisible()
-    await expect(dialog.getByText('1,234')).toBeVisible()
+    await expect(dialog.getByText('1,234', { exact: true })).toBeVisible()
   })
 
   test("opens the teacher's guide from the More menu with all sections stacked", async ({ page }) => {
     await page.getByRole('button', { name: 'More actions' }).click()
     const sheet = page.getByRole('dialog', { name: 'More actions' })
-    await sheet.getByTitle('Instructional Teachers Guide for Hide Zero Cards', { exact: true }).click()
+    await sheet.getByRole('button', { name: "Teacher's guide", exact: true }).click()
 
-    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards - Teacher's Guide" })
+    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards: Teacher's guide" })
     await expect(dialog).toBeVisible()
 
     // Mobile renders every section as a stacked, vertically-scrolling block —
     // no tab row, no doubled headings: each section is a labeled region whose
     // visible heading is the content's own title.
     await expect(dialog.getByRole('tablist')).toHaveCount(0)
-    for (const label of ['Quick Start', 'Toolbar Features', 'Activities', 'Assessment']) {
-      await expect(dialog.getByRole('heading', { name: label, exact: true })).toHaveCount(0)
+    for (const label of ['Quick start', 'Controls', 'Activities']) {
       await expect(dialog.getByRole('region', { name: label })).toBeVisible()
     }
   })
@@ -238,12 +237,12 @@ test.describe('mobile layout', () => {
     // The seven bottom-bar actions: icon + text label, each 60px tall.
     const bar = page.getByRole('navigation', { name: 'Quick actions' })
     const buttons = [
-      bar.getByRole('button', { name: 'Roll a random number' }),
-      bar.getByRole('button', { name: 'Hide zero cards' }),
-      bar.getByRole('button', { name: 'Randomize card position' }),
-      bar.getByRole('button', { name: 'Reset cards to original position' }),
-      bar.getByRole('button', { name: 'Clear input number and reset cards' }),
-      bar.getByRole('button', { name: 'Number Forms' }),
+      bar.getByRole('button', { name: 'Roll, random number' }),
+      bar.getByRole('button', { name: 'Hide zeros' }),
+      bar.getByRole('button', { name: 'Mix, scatter the cards' }),
+      bar.getByRole('button', { name: 'Reset, return cards to the fan' }),
+      bar.getByRole('button', { name: 'Clear, remove the number' }),
+      bar.getByRole('button', { name: 'Forms, ways to write the number' }),
       bar.getByRole('button', { name: 'More actions' }),
     ]
     for (const button of buttons) {
@@ -263,9 +262,9 @@ test.describe('mobile layout', () => {
     // Let the bottom-sheet slide-in animation finish so measurements are steady.
     await (await sheet.elementHandle())?.waitForElementState('stable')
     const sheetButtons = [
-      sheet.getByTitle('Set random number range', { exact: true }),
-      sheet.getByTitle('Instructional Teachers Guide for Hide Zero Cards', { exact: true }),
-      sheet.getByTitle('Toggle light/dark mode', { exact: true }),
+      sheet.getByTitle(/change random number range/),
+      sheet.getByRole('button', { name: "Teacher's guide", exact: true }),
+      sheet.getByTitle('Theme, switch light or dark', { exact: true }),
     ]
     for (const button of sheetButtons) {
       const box = await button.boundingBox()
@@ -283,17 +282,19 @@ test.describe('mobile layout', () => {
     await expect(bar).toBeVisible()
 
     // Every action carries a visible text label (no hover tooltips on touch).
-    // Note: Zero button is toggle-aware ("Show zeros"/"Hide zeros").
-    for (const label of ['Roll', 'Show zeros', 'Mix', 'Reset', 'Clear', 'Forms', 'More']) {
+    // Note: the zero button label names the next action ("Hide zeros"
+    // while zeros are shown), and the readout above the bar names the state.
+    for (const label of ['Roll', 'Hide zeros', 'Mix', 'Reset', 'Clear', 'Forms', 'More']) {
       await expect(bar.getByText(label, { exact: true })).toBeVisible()
     }
 
     // The desktop toolbar is unmounted on mobile, so each control exists once.
-    await expect(page.getByRole('button', { name: 'Roll a random number' })).toHaveCount(1)
-    await expect(page.getByTitle('Hide zero cards', { exact: true })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Roll, random number' })).toHaveCount(1)
+    await expect(page.getByTitle('Hide zeros', { exact: true })).toHaveCount(1)
+    await expect(page.getByRole('status')).toHaveText('Zeros shown')
   })
 
-  test('cards are the hero: fixed 60px font on mobile, vertically centered in the workspace', async ({ page }) => {
+  test('cards are the hero: 54px font on mobile, stepping down at 8+ digits, vertically centered', async ({ page }) => {
     const input = page.getByPlaceholder('Type a number')
     const cards = page.getByRole('application', { name: 'Draggable place value cards' })
 
@@ -309,9 +310,11 @@ test.describe('mobile layout', () => {
       .first()
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
 
-    // Owner 2026-10-08: no shrink-to-fit. Mobile font is 54px (desktop 60px).
+    // Owner 2026-10-08: no shrink-to-fit at ordinary sizes. Mobile font is
+    // 54px (desktop 60px); at 10 digits it steps down so the billion fan
+    // fits the viewport instead of clipping (30px at this 375px viewport).
     expect(fewDigitFont).toBe(54)
-    expect(manyDigitFont).toBe(54)
+    expect(manyDigitFont).toBe(30)
 
     // The fan sits in the vertical middle of the workspace, not the top.
     await input.fill('1234')
@@ -337,6 +340,7 @@ test.describe('mobile layout', () => {
     await expect(sheet.getByText("Teacher's guide")).toBeVisible()
     await expect(sheet.getByText('Theme', { exact: true })).toBeVisible()
     await expect(sheet.getByText('App version')).toBeVisible()
+    await expect(sheet.getByRole('link', { name: 'About, how it works' })).toBeVisible()
 
     // Escape closes the sheet (focus management comes from Radix Dialog).
     await page.keyboard.press('Escape')

@@ -7,6 +7,7 @@ import {
   formatCheckedAgo,
   formatDate,
   parseVersion,
+  cleanReleaseSummary,
   summarizeRelease,
   timeAgo,
   toRelease,
@@ -100,7 +101,7 @@ describe('summarizeRelease', () => {
   it('extracts the first PR title', () => {
     expect(
       summarizeRelease('### ✅ Tests\n\n  - Fix project card locators (80946f4)\n  - Simplify assertions (2816486)\n')
-    ).toBe('Fix project card locators')
+    ).toBe('Fix project card locators.')
   })
 
   it('returns null when no PR line is present', () => {
@@ -109,6 +110,58 @@ describe('summarizeRelease', () => {
 
   it('ignores contributor lines without a sha', () => {
     expect(summarizeRelease('- Just a line\n- Another (nothex!)')).toBeNull()
+  })
+
+  it('skips housekeeping titles and uses the next real change', () => {
+    expect(
+      summarizeRelease(
+        '- chore(deps): bump a package (abc1234)\n- test: add e2e coverage (def5678)\n- feat(about): show the fan (80946f4)\n'
+      )
+    ).toBe('Show the fan.')
+  })
+
+  it('returns null when a release is only housekeeping', () => {
+    expect(summarizeRelease('- chore: bump version to 0.20.0 (abc1234)\n- ci: cache the build (def5678)\n')).toBeNull()
+  })
+
+  it('skips a bare version bump title', () => {
+    expect(summarizeRelease('- Bump version to 0.20.0 (abc1234)\n- Fix the fan (def5678)\n')).toBe('Fix the fan.')
+  })
+
+  it('keeps looking when a title cleans down to nothing', () => {
+    expect(summarizeRelease('- ** (abc1234)\n- Fix the fan (def5678)\n')).toBe('Fix the fan.')
+  })
+})
+
+describe('cleanReleaseSummary', () => {
+  it('strips the scope prefix and markdown, and ends with a period', () => {
+    expect(cleanReleaseSummary('feat(forms): **Show** the `cards` (#42)')).toBe('Show the cards.')
+  })
+
+  it('keeps link words and drops the address', () => {
+    expect(cleanReleaseSummary('fix: see [the guide](https://example.com) for details')).toBe(
+      'See the guide for details.'
+    )
+  })
+
+  it('says build jargon in plain words', () => {
+    expect(cleanReleaseSummary('fix: stop Sentry noise in e2e tests and Bombadil runs')).toBe(
+      'Stop error reporting noise in browser tests and automated screen checks runs.'
+    )
+    expect(cleanReleaseSummary('fix: make e2e pass in CI')).toBe('Make browser testing pass in automated checks.')
+  })
+
+  it('replaces em dashes with commas', () => {
+    expect(cleanReleaseSummary('fix: hide zeros \u2014 in place')).toBe('Hide zeros, in place.')
+  })
+
+  it('keeps existing ending punctuation', () => {
+    expect(cleanReleaseSummary('fix: does the fan hide zeros?')).toBe('Does the fan hide zeros?')
+  })
+
+  it('returns null when nothing is left', () => {
+    expect(cleanReleaseSummary('**')).toBeNull()
+    expect(cleanReleaseSummary('   ')).toBeNull()
   })
 })
 
@@ -168,7 +221,7 @@ describe('toRelease', () => {
       version: '0.19.11',
       url: 'https://github.com/wdonray/c-hide-zero-cards/releases/tag/v0.19.11',
       publishedAt: '2026-10-03T11:00:00Z',
-      summary: 'Some change',
+      summary: 'Some change.',
     })
   })
 

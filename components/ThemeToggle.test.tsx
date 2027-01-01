@@ -17,12 +17,12 @@ beforeEach(() => {
 
 describe('ThemeToggle', () => {
   function clickToggle() {
-    fireEvent.click(screen.getByRole('button', { name: 'Toggle theme' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Theme, switch light or dark' }))
   }
 
   it('renders a single toggle button with no menu', () => {
     render(<ThemeToggle />)
-    expect(screen.getByRole('button', { name: 'Toggle theme' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Theme, switch light or dark' })).toBeInTheDocument()
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 

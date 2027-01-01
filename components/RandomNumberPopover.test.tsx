@@ -32,18 +32,20 @@ beforeEach(() => {
 describe('RandomNumberPopover', () => {
   it('renders the range presets and marks the active one', () => {
     render(<RandomNumberPopover />)
-    expect(screen.getByText('Random Number Range')).toBeInTheDocument()
-    // 1,000,000 is the active preset (outline), the rest are ghost buttons.
-    expect(screen.getByTitle('Set random number range to 1,000,000')).toBeInTheDocument()
-    expect(screen.getByTitle('Set random number range to 100')).toBeInTheDocument()
-    expect(screen.getByTitle('Set random number range to 1,000')).toBeInTheDocument()
+    expect(screen.getByText('Random number range')).toBeInTheDocument()
+    // Options are radios labeled "Up to X"; exactly one is checked.
+    const group = screen.getByRole('radiogroup', { name: 'Random number range' })
+    expect(group).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Up to 1,000,000' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: 'Up to 100' })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('radio', { name: 'Up to 1,000' })).toBeInTheDocument()
   })
 
   it('applies a preset range when clicked', () => {
     const handleRandomNumberRange = vi.fn()
     mockContext({ handleRandomNumberRange })
     render(<RandomNumberPopover />)
-    fireEvent.click(screen.getByTitle('Set random number range to 100'))
+    fireEvent.click(screen.getByRole('radio', { name: 'Up to 100' }))
     expect(handleRandomNumberRange).toHaveBeenCalledWith([1, 100])
   })
 
@@ -71,7 +73,38 @@ describe('RandomNumberPopover', () => {
     const handleResetRandomNumberRange = vi.fn()
     mockContext({ handleResetRandomNumberRange })
     render(<RandomNumberPopover />)
-    fireEvent.click(screen.getByTitle('Reset random number range'))
+    fireEvent.click(screen.getByRole('button', { name: 'Reset range' }))
     expect(handleResetRandomNumberRange).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('RandomNumberPopover zero focus hint and radio keys', () => {
+  it('explains zero focus in one line under the switch', () => {
+    render(<RandomNumberPopover />)
+    expect(screen.getByText('Zero focus: every roll includes a zero.')).toBeInTheDocument()
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-describedby', 'zero-focus-hint')
+  })
+
+  it('arrow keys move focus and select the next range', () => {
+    const handleRandomNumberRange = vi.fn()
+    mockContext({ handleRandomNumberRange })
+    render(<RandomNumberPopover />)
+    const first = screen.getByRole('radio', { name: 'Up to 100' })
+    first.focus()
+    fireEvent.keyDown(first, { key: 'ArrowDown' })
+    expect(handleRandomNumberRange).toHaveBeenLastCalledWith([1, 1000])
+    expect(screen.getByRole('radio', { name: 'Up to 1,000' })).toHaveFocus()
+    fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowRight' })
+    expect(handleRandomNumberRange).toHaveBeenLastCalledWith([1, 10000])
+    fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowUp' })
+    expect(handleRandomNumberRange).toHaveBeenLastCalledWith([1, 1000])
+    fireEvent.keyDown(document.activeElement as Element, { key: 'ArrowLeft' })
+    expect(handleRandomNumberRange).toHaveBeenLastCalledWith([1, 100])
+    fireEvent.keyDown(document.activeElement as Element, { key: 'End' })
+    expect(handleRandomNumberRange).toHaveBeenLastCalledWith([1, 1000000000])
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Home' })
+    expect(handleRandomNumberRange).toHaveBeenLastCalledWith([1, 100])
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Tab' })
+    expect(handleRandomNumberRange).toHaveBeenLastCalledWith([1, 100])
   })
 })

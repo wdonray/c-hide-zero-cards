@@ -17,8 +17,8 @@ async function seedAndGoto(page: Page) {
 
 async function openNumberForms(page: Page): Promise<Locator> {
   await page.getByPlaceholder('Type a number').fill('1234')
-  await page.getByTitle(/Number Forms/, { exact: false }).click()
-  const dialog = page.getByRole('dialog', { name: /Number Forms/ })
+  await page.getByRole('button', { name: /^(Forms, ways to write the number|Ways to write it)$/ }).click()
+  const dialog = page.getByRole('dialog', { name: /Ways to write it/ })
   await expect(dialog).toBeVisible()
   return dialog
 }
@@ -36,24 +36,24 @@ test.describe('mobile header simplification', () => {
 
   test('reveal cards toggle is hidden', async ({ page }) => {
     const dialog = await openNumberForms(page)
-    await expect(dialog.getByRole('button', { name: /eveal cards/ })).toHaveCount(0)
+    await expect(dialog.getByRole('button', { name: /Show the cards/ })).toHaveCount(0)
   })
 
   test('header icon is hidden', async ({ page }) => {
     const dialog = await openNumberForms(page)
-    const title = dialog.getByRole('heading', { name: 'Number Forms' })
+    const title = dialog.getByRole('heading', { name: 'Ways to write it' })
     // Still in the DOM (desktop keeps it), but not rendered on mobile.
     await expect(title.locator('svg')).toBeHidden()
   })
 
   test('subheader text is hidden', async ({ page }) => {
     const dialog = await openNumberForms(page)
-    await expect(dialog.getByText('Explore different ways to write and understand your number!')).toBeHidden()
+    await expect(dialog.getByText(/Four ways to write/)).toBeHidden()
   })
 
   test('title is visible, single-line, clear of the close button, and padded from the edge', async ({ page }) => {
     const dialog = await openNumberForms(page)
-    const title = dialog.getByRole('heading', { name: 'Number Forms' })
+    const title = dialog.getByRole('heading', { name: 'Ways to write it' })
     await expect(title).toBeVisible()
 
     // Measure the text span, not the heading box: the heading reserves
@@ -81,7 +81,7 @@ test.describe('mobile header simplification', () => {
   test('stacked form sections are unchanged', async ({ page }) => {
     const dialog = await openNumberForms(page)
     const headings = dialog.getByRole('heading', { level: 3 })
-    await expect(headings).toHaveText(['Word Form', 'Unit Form', 'Expanded Form', 'Standard Form'])
+    await expect(headings).toHaveText(['Word form', 'Unit form', 'Expanded form', 'Standard form'])
     await expect(dialog.getByText('one thousand two hundred thirty-four')).toBeVisible()
   })
 })
@@ -97,19 +97,19 @@ test.describe('desktop header unchanged', () => {
 
   test('reveal toggle, icon, and subheader all still present', async ({ page }) => {
     const dialog = await openNumberForms(page)
-    await expect(dialog.getByRole('button', { name: 'Reveal cards' })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Show the cards' })).toBeVisible()
 
-    const title = dialog.getByRole('heading', { name: 'Number Forms & Representations' })
+    const title = dialog.getByRole('heading', { name: 'Ways to write it' })
     await expect(title.locator('svg')).toHaveCount(1)
 
-    await expect(dialog.getByText('Explore different ways to write and understand your number!')).toBeVisible()
+    await expect(dialog.getByText(/Four ways to write/)).toBeVisible()
   })
 
   test('reveal toggle still works on desktop', async ({ page }) => {
     const dialog = await openNumberForms(page)
-    await dialog.getByRole('button', { name: 'Reveal cards' }).click()
-    await expect(dialog.getByRole('button', { name: 'Hide cards' })).toBeVisible()
-    await dialog.getByRole('button', { name: 'Hide cards' }).click()
-    await expect(dialog.getByRole('button', { name: 'Reveal cards' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Show the cards' }).click()
+    await expect(dialog.getByRole('button', { name: 'Hide the cards' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Hide the cards' }).click()
+    await expect(dialog.getByRole('button', { name: 'Show the cards' })).toBeVisible()
   })
 })

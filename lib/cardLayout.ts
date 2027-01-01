@@ -176,15 +176,35 @@ export function scaleFontSizeToFit(
   return clamped < currentFontSize ? clamped : null
 }
 
-export function getMobileCardMetrics(peekTexts: string[], viewportWidth: number, minFontSize = 24): MobileCardMetrics {
-  // Owner 2026-10-08: no shrink-to-fit. Cards render at their natural size
-  // always; compacting the fan to fit the viewport causes cards to reveal
-  // their real size on drag. Mobile uses 54px (slightly smaller than the
-  // desktop 60px) so the fan does not touch the screen edges. The
-  // viewportWidth and minFontSize params are kept for API compatibility
-  // but no longer affect the result.
-  void peekTexts
-  void viewportWidth
-  void minFontSize
-  return { fontSize: 54 }
+/**
+ * Mobile card font size for a fan of `digitCount` cards.
+ *
+ * Up to 7 digits the fan renders at the fixed 54px hero size (owner
+ * 2026-10-08: no shrink-to-fit, cards render at natural size so dragging
+ * never reveals a different size). At 8+ digits the widest card (the fan
+ * extent, since the fan is right-aligned) outgrows a phone viewport: a
+ * 1,000,000,000 card at 54px is roughly 650px wide, so the fan clipped and
+ * the page scrolled sideways at 390px. For those fans only, the font steps
+ * down by digit count so the widest card fits the viewport with a 16px
+ * margin on each side. The step is a function of digit count and viewport
+ * width only, never of measured layout, so every card in the fan shares one
+ * stable size and dragging still reveals the full value at that same size.
+ *
+ * Width model for the widest card, in ems of the font size: each digit
+ * advances ~0.62em plus 0.3em letter-spacing, each comma ~0.31em plus the
+ * same letter-spacing, and the card padding adds ~0.3em total. At 390px
+ * that gives 40px for 8 digits, 36px for 9, and 31px for 10 (billion).
+ *
+ * Pure function; unit-testable.
+ */
+export function getMobileCardMetrics(digitCount: number, viewportWidth: number): MobileCardMetrics {
+  const HERO_FONT_SIZE = 54
+  if (digitCount < 8) return { fontSize: HERO_FONT_SIZE }
+  const commas = Math.floor((digitCount - 1) / 3)
+  const widthEms = digitCount * 0.92 + commas * 0.61 + 0.3
+  const availableWidth = Math.max(0, viewportWidth - 32)
+  const fitFontSize = Math.floor(availableWidth / widthEms)
+  // Never grow past the hero size on wide viewports, and never shrink below
+  // a readable floor on very narrow ones.
+  return { fontSize: Math.max(20, Math.min(HERO_FONT_SIZE, fitFontSize)) }
 }

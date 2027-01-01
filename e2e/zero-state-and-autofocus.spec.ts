@@ -1,12 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * Owner directives:
- * - 2026-10-05 (superseded 2026-10-12 for desktop): The Zero toggle state was
- *   glanceable via a tiny status text ("Zeros shown" / "Zeros hidden").
- *   Donray removed the floating desktop text on 2026-10-12; the toggle button
- *   label ("Show zeros"/"Hide zeros") is now the visible indicator. A sr-only
- *   status remains for screen readers.
+ * Design audit (2027-01-01): the toggle label names the next action
+ *   ("Hide zeros" while zeros are shown, "Show zeros" while hidden) and a
+ *   separate, always-visible readout names the current state ("Zeros
+ *   shown" / "Zeros hidden") on both breakpoints, in a reserved line that
+ *   never shifts the fan. While cards are moved the toggle is disabled and
+ *   the reason is visible text in that line, not only a tooltip.
  * - 2026-10-05: Opening a dialog/sheet moves focus inside it but NOT onto the close
  *   button, so no focus ring flashes on the X. Focus management itself is
  *   preserved (WCAG 2.4.3).
@@ -48,10 +48,10 @@ test.describe('zero toggle status text', () => {
       await expect(status).toHaveCount(1)
       await expect(status).toHaveText('Zeros shown')
 
-      await page.getByRole('button', { name: 'Hide zero cards' }).click()
+      await page.getByRole('button', { name: 'Hide zeros' }).click()
       await expect(status).toHaveText('Zeros hidden')
 
-      await page.getByRole('button', { name: 'Show zero cards' }).click()
+      await page.getByRole('button', { name: 'Show zeros' }).click()
       await expect(status).toHaveText('Zeros shown')
 
       // Sits above the bottom action bar.
@@ -67,21 +67,21 @@ test.describe('zero toggle status text', () => {
   test.describe('desktop', () => {
     test.use({ viewport: { width: 1280, height: 800 } })
 
-    test('status text is removed from desktop (owner directive 2026-10-12)', async ({ page }) => {
+    test('status readout is visible under the toolbar and tracks the toggle', async ({ page }) => {
       await seed(page)
       await page.goto('/')
       await page.getByPlaceholder('Type a number').fill('1203')
 
-      // The floating "Zeros shown"/"Zeros hidden" text was removed from desktop
-      // per owner directive 2026-10-12. The toggle button itself still reflects
-      // the state via its label.
-      // No visible status element should exist on desktop.
-      await expect(page.locator('[role="status"]:not(.sr-only)')).toHaveCount(0)
+      const status = page.getByRole('status')
+      await expect(status).toHaveCount(1)
+      await expect(status).toBeVisible()
+      await expect(status).toHaveText('Zeros shown')
 
-      // Desktop toolbar button toggles between "Show zeros" and "Hide zeros".
-      const zeroButton = page.getByRole('button', { name: 'Show zeros' })
-      await zeroButton.click()
-      await expect(page.getByRole('button', { name: 'Hide zeros' })).toBeVisible()
+      // The label names the next action; after hiding, it offers Show zeros
+      // and the readout flips to the new state.
+      await page.getByRole('button', { name: 'Hide zeros' }).click()
+      await expect(status).toHaveText('Zeros hidden')
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toBeVisible()
     })
 
     test('hide-zeros toggle is disabled while cards are mixed (issue #141)', async ({ page }) => {
@@ -89,20 +89,31 @@ test.describe('zero toggle status text', () => {
       await page.goto('/')
       await page.getByPlaceholder('Type a number').fill('800502')
 
-      // At fan home the toggle works and is enabled.
-      await page.getByRole('button', { name: 'Show zeros' }).click()
-      await expect(page.getByRole('button', { name: 'Hide zeros' })).toBeEnabled()
+      // At fan home the toggle works and is enabled. Hide zeros first.
+      await page.getByRole('button', { name: 'Hide zeros' }).click()
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toBeEnabled()
+      await expect(page.getByRole('status')).toHaveText('Zeros hidden')
 
       // Mixed: displacing reveals zeros, so the toggle would be a visual
-      // no-op. It is disabled with an explanatory title instead.
+      // no-op. It is disabled, with the reason as visible text.
       await page.getByRole('button', { name: 'Mix' }).click()
-      const scatteredToggle = page.getByTitle('Return cards to the fan to hide zeros')
+      const scatteredToggle = page.getByRole('button', { name: 'Show zeros' })
       await expect(scatteredToggle).toBeDisabled()
+      await expect(page.getByText('Reset cards to show zeros')).toBeVisible()
 
-      // Reset returns the cards home and the hide-zeros preference
-      // auto-restores: the toggle is enabled again, zeros still hidden.
+      // Typing a new number resets moved state: the toggle re-enables
+      // without a manual Reset, and the reason clears.
+      await page.getByPlaceholder('Type a number').fill('1203')
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toBeEnabled()
+      await expect(page.getByText('Reset cards to show zeros')).toHaveCount(0)
+
+      // Mix again, then Reset returns the cards home and the hide-zeros
+      // preference auto-restores: enabled again, zeros still hidden.
+      await page.getByRole('button', { name: 'Mix' }).click()
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toBeDisabled()
       await page.getByRole('button', { name: 'Reset' }).click()
-      await expect(page.getByRole('button', { name: 'Hide zeros' })).toBeEnabled()
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toBeEnabled()
+      await expect(page.getByRole('status')).toHaveText('Zeros hidden')
     })
 
     test('show-zeros reveal never flashes cards fully visible first (issue #148)', async ({ page }) => {
@@ -111,7 +122,7 @@ test.describe('zero toggle status text', () => {
       await page.getByPlaceholder('Type a number').fill('800502')
 
       // Hide zeros first: the zero cards go visibility:hidden.
-      await page.getByRole('button', { name: 'Show zeros' }).click()
+      await page.getByRole('button', { name: 'Hide zeros' }).click()
       const zeroCard = page.locator('[aria-label="00,000 place value card. Use arrow keys to move it."]')
       await expect(zeroCard).toBeHidden()
 
@@ -125,7 +136,7 @@ test.describe('zero toggle status text', () => {
           (c) => c.textContent === '00,000'
         ) as HTMLElement | undefined
         if (!card) return 'no-card'
-        const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Hide zeros')) as
+        const btn = [...document.querySelectorAll('button')].find((b) => b.getAttribute('title') === 'Show zeros') as
           HTMLElement | undefined
         if (!btn) return 'no-button'
         let flashed = false
@@ -151,9 +162,9 @@ test.describe('zero toggle status text', () => {
       // Mid-stagger the later cards hold the from-keyframe (invisible),
       // not the fully-visible base style. Hide and re-show, then check the
       // tens zero card (index 4, 120ms stagger delay) 60ms into the reveal.
-      await page.getByRole('button', { name: 'Show zeros' }).click()
-      await expect(zeroCard).toBeHidden()
       await page.getByRole('button', { name: 'Hide zeros' }).click()
+      await expect(zeroCard).toBeHidden()
+      await page.getByRole('button', { name: 'Show zeros' }).click()
       await page.waitForTimeout(60)
       const midStagger = await page.evaluate(() => {
         const card = [...document.querySelectorAll('[aria-label*="place value card"]')].find(
@@ -191,16 +202,16 @@ test.describe('dialog open autofocus', () => {
       await seed(page)
       await page.goto('/')
       await page.getByPlaceholder('Type a number').fill('1203')
-      await page.getByTitle(/Number Forms/, { exact: false }).click()
-      await expectFocusOnDialogContent(page, /Number Forms/)
+      await page.getByTitle(/ways to write/i).click()
+      await expectFocusOnDialogContent(page, /Ways to write it/)
     })
 
     test("Teacher's Guide dialog focuses the dialog, not the close button", async ({ page }) => {
       await seed(page)
       await page.goto('/')
       await page.getByRole('button', { name: 'More actions' }).click()
-      await page.getByTitle('Instructional Teachers Guide for Hide Zero Cards').click()
-      await expectFocusOnDialogContent(page, "Hide Zero Cards - Teacher's Guide")
+      await page.getByRole('button', { name: "Teacher's guide" }).click()
+      await expectFocusOnDialogContent(page, "Hide Zero Cards: Teacher's guide")
     })
   })
 
@@ -211,15 +222,15 @@ test.describe('dialog open autofocus', () => {
       await seed(page)
       await page.goto('/')
       await page.getByPlaceholder('Type a number').fill('1203')
-      await page.getByTitle(/Number Forms/, { exact: false }).click()
-      await expectFocusOnDialogContent(page, /Number Forms/)
+      await page.getByTitle(/ways to write/i).click()
+      await expectFocusOnDialogContent(page, /Ways to write it/)
     })
 
     test("Teacher's Guide dialog focuses the dialog, not the close button", async ({ page }) => {
       await seed(page)
       await page.goto('/')
-      await page.getByTitle('Instructional Teachers Guide for Hide Zero Cards').click()
-      await expectFocusOnDialogContent(page, "Hide Zero Cards - Teacher's Guide")
+      await page.getByRole('button', { name: "Teacher's guide" }).click()
+      await expectFocusOnDialogContent(page, "Hide Zero Cards: Teacher's guide")
     })
   })
 })

@@ -76,10 +76,10 @@ describe('VersionInfo', () => {
     })
 
     expect(screen.getByRole('heading', { name: 'Version' })).toBeInTheDocument()
-    expect(screen.getAllByText('This build')).toHaveLength(2)
+    expect(screen.getByText('You are using version')).toBeInTheDocument()
+    expect(screen.getByText('Your version')).toBeInTheDocument()
     expect(screen.getAllByText('v0.19.10')).toHaveLength(2)
-    expect(screen.getByText(/Live/)).toBeInTheDocument()
-    expect(screen.getByText(/updated just now/)).toBeInTheDocument()
+    expect(screen.getByText('Up to date. Checked just now.')).toBeInTheDocument()
   })
 
   it('marks the newest release with Latest and the running build', async () => {
@@ -102,9 +102,10 @@ describe('VersionInfo', () => {
     })
 
     expect(screen.getByText('Latest')).toBeInTheDocument()
-    expect(screen.getAllByText('This build')).toHaveLength(2)
+    expect(screen.getByText('You are using version')).toBeInTheDocument()
+    expect(screen.getByText('Your version')).toBeInTheDocument()
     expect(screen.getAllByText('v0.19.10')).toHaveLength(2)
-    expect(screen.getAllByText('Some change')).toHaveLength(2)
+    expect(screen.getAllByText('Some change.')).toHaveLength(2)
     expect(screen.getByText('Oct 3, 2026 · 1h ago')).toBeInTheDocument()
     expect(screen.getByText('Oct 2, 2026 · 1d ago')).toBeInTheDocument()
   })
@@ -150,7 +151,7 @@ describe('VersionInfo', () => {
       await vi.advanceTimersByTimeAsync(0)
     })
 
-    expect(screen.getByText('No releases found.')).toBeInTheDocument()
+    expect(screen.getByText('No releases to show yet.')).toBeInTheDocument()
   })
 
   it('fetches fresh releases on mount', async () => {
@@ -167,7 +168,7 @@ describe('VersionInfo', () => {
       expect.objectContaining({ cache: 'no-store' })
     )
     expect(screen.getByText('v0.19.11')).toBeInTheDocument()
-    expect(screen.queryByText("Couldn't reach GitHub")).not.toBeInTheDocument()
+    expect(screen.queryByText(/could not load the release list/i)).not.toBeInTheDocument()
   })
 
   it('polls for new releases on the interval and updates the list', async () => {
@@ -193,7 +194,7 @@ describe('VersionInfo', () => {
       await vi.advanceTimersByTimeAsync(90_000)
     })
     expect(fetchMock).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Live · updated 1m ago')).toBeInTheDocument()
+    expect(screen.getByText('Up to date. Checked 1m ago.')).toBeInTheDocument()
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30_000)
@@ -201,7 +202,7 @@ describe('VersionInfo', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(screen.getByText('v0.19.12')).toBeInTheDocument()
-    expect(screen.getByText('Live · updated just now')).toBeInTheDocument()
+    expect(screen.getByText('Up to date. Checked just now.')).toBeInTheDocument()
   })
 
   it('shows offline in the live indicator but keeps last-known releases when polling fails', async () => {
@@ -212,7 +213,7 @@ describe('VersionInfo', () => {
       await vi.advanceTimersByTimeAsync(0)
     })
 
-    expect(screen.getByText('Offline · showing last known releases')).toBeInTheDocument()
+    expect(screen.getByText('We could not check for updates. Showing the last releases we loaded.')).toBeInTheDocument()
     expect(screen.getAllByText('v0.19.10')).toHaveLength(2)
   })
 
@@ -224,7 +225,9 @@ describe('VersionInfo', () => {
       await vi.advanceTimersByTimeAsync(0)
     })
 
-    expect(screen.getByText("Couldn't reach GitHub to load releases.")).toBeInTheDocument()
+    expect(
+      screen.getByText('We could not load the release list. Check your connection and try again.')
+    ).toBeInTheDocument()
   })
 
   it(`polls on the documented ${POLL_INTERVAL_MS}ms interval`, () => {

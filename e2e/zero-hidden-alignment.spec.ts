@@ -139,7 +139,7 @@ test.describe('zero-hidden fan alignment', () => {
           expectOverlappingFan(data.cards)
           const shownLefts = data.cards.map((c) => c.left)
 
-          await page.getByTitle('Hide zero cards', { exact: true }).click()
+          await page.getByTitle('Hide zeros', { exact: true }).click()
 
           // No card is removed: the count never changes.
           await expect(cardEls).toHaveCount(input.length)
@@ -172,7 +172,7 @@ test.describe('zero-hidden fan alignment', () => {
           expectFanAligned(data.fanBox, data.wsCenterX)
 
           // Toggling back restores every text at the same positions.
-          await page.getByTitle('Show zero cards', { exact: true }).click()
+          await page.getByTitle('Show zeros', { exact: true }).click()
           await expect(cardEls).toHaveCount(input.length)
           data = await cardData(page)
           expect(data.cards.map((c) => c.text)).toEqual(shownTexts)
@@ -185,7 +185,7 @@ test.describe('zero-hidden fan alignment', () => {
 
       test('800,502 hidden reads "800,000",<gap>,<gap>,"500",<gap>,"2", never "852"', async ({ page }) => {
         await page.getByPlaceholder('Type a number').fill('800502')
-        await page.getByTitle('Hide zero cards', { exact: true }).click()
+        await page.getByTitle('Hide zeros', { exact: true }).click()
 
         // Six cards present (not three): the fan cannot collapse to "852".
         // The zero cards keep their full "00,000"/"0,000"/"00" text in the
@@ -216,7 +216,7 @@ test.describe('zero-hidden fan alignment', () => {
         // text shows (physical arrow cards: remove the cover, see the
         // zeros). No clip-path backstop.
         await page.getByPlaceholder('Type a number').fill('2609')
-        await page.getByTitle('Hide zero cards', { exact: true }).click()
+        await page.getByTitle('Hide zeros', { exact: true }).click()
 
         const data = await cardData(page)
         expect(data.cards.map((c) => c.text)).toEqual(['2,000', '600', '00', '9'])
@@ -243,7 +243,7 @@ test.describe('zero-hidden fan alignment', () => {
 
       test('hidden zero cards are skipped in tab order', async ({ page }) => {
         await page.getByPlaceholder('Type a number').fill('800502')
-        await page.getByTitle('Hide zero cards', { exact: true }).click()
+        await page.getByTitle('Hide zeros', { exact: true }).click()
         await expect(cards(page)).toHaveCount(6)
 
         // Tab through the page: focus must never land on a hidden card.
@@ -277,14 +277,14 @@ test.describe('zero-hidden fan alignment', () => {
       test('Mix reveals hidden zero cards (displaced cards are never hidden)', async ({ page }) => {
         await page.getByPlaceholder('Type a number').fill('85055')
         // Hide zeros: the hundreds zero card goes invisible in the fan.
-        await page.getByTitle('Hide zero cards', { exact: true }).click()
+        await page.getByTitle('Hide zeros', { exact: true }).click()
         const zeroCard = cards(page).filter({ hasText: /^0+$/ })
         await expect(zeroCard).toHaveCount(1)
         await expect(zeroCard).toBeHidden()
 
         // Mix scatters all cards: the displaced zero card must become visible
         // immediately, showing its full "000" text.
-        await page.getByTitle('Randomize card position', { exact: true }).click()
+        await page.getByTitle('Mix, scatter the cards', { exact: true }).click()
         await expect(zeroCard).toBeVisible()
         await expect(zeroCard).toHaveText('000')
       })

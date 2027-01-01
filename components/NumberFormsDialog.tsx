@@ -46,20 +46,25 @@ export function NumberFormsDialog({ open, onOpenChange, number, selectedTab, set
   if (!number) return null
 
   // Mobile (<768px) shows every form as a stacked, vertically-scrolling
-  // section with a real heading — no tab row, no horizontal scrolling.
-  // Desktop keeps the tabbed layout exactly as before.
+  // section with a real heading. No tab row, no horizontal scrolling, and
+  // each box is only as tall as its content. Desktop keeps the tabbed
+  // layout, with one reserved panel height for all four forms (sized by
+  // how many digits the number has) so switching tabs never makes the
+  // dialog jump, and small numbers do not sit in a mostly empty box.
+  const digits = String(Math.abs(number)).length
+  const reservedPanelClass = digits <= 4 ? 'min-h-[120px]' : digits <= 7 ? 'min-h-[160px]' : 'min-h-[200px]'
   const mobileSections = [
-    { title: 'Word Form', content: <WordForm number={number} className="min-h-28" /> },
-    { title: 'Unit Form', content: <UnitForm number={number} className="min-h-28" /> },
-    { title: 'Expanded Form', content: <ExpandedForm number={number} className="min-h-28" /> },
-    { title: 'Standard Form', content: <StandardForm number={number} className="min-h-28" /> },
+    { title: 'Word form', content: <WordForm number={number} /> },
+    { title: 'Unit form', content: <UnitForm number={number} /> },
+    { title: 'Expanded form', content: <ExpandedForm number={number} /> },
+    { title: 'Standard form', content: <StandardForm number={number} /> },
   ]
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {!revealCards && <DialogOverlay />}
       <DialogContent
-        className={`max-md:max-h-[calc(100dvh-2rem)] max-md:overflow-y-auto !bg-[#FFF6EC] dark:!bg-[#2a2118] !rounded-3xl !border-2 !border-[#2B2118] dark:!border-[#5a4a3a] !shadow-[0_8px_0_rgba(43,33,24,0.15)] ${revealCards ? 'md:-left-5 md:top-1 md:translate-x-0 md:translate-y-0' : ''}`}
+        className={`max-md:max-h-[calc(100dvh-2rem)] max-md:overflow-y-auto sm:w-fit sm:min-w-[30rem] sm:max-w-[min(38rem,calc(100%-2rem))] !bg-[#FFF6EC] dark:!bg-[#2a2118] !rounded-3xl !border-2 !border-[#2B2118] dark:!border-[#5a4a3a] !shadow-[0_8px_0_rgba(43,33,24,0.15)] ${revealCards ? 'md:-left-5 md:top-1 md:translate-x-0 md:translate-y-0' : ''}`}
         showCloseButton={true}
         hideOverlay={revealCards}
       >
@@ -68,19 +73,16 @@ export function NumberFormsDialog({ open, onOpenChange, number, selectedTab, set
             className="flex items-center gap-2 text-base md:text-lg max-md:pr-12 max-md:text-lg max-md:leading-normal !text-[#2B2118] dark:!text-[#FFF6EC]"
             style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
           >
-            <Layers className="h-5 w-5 shrink-0 max-md:hidden text-[#C14E33]" aria-hidden="true" />
-            {/* Mobile uses the short title so the header stays on one line;
-                desktop keeps the full title. */}
-            <span className="min-w-0 max-md:whitespace-nowrap">
-              {isMobile ? 'Number Forms' : 'Number Forms & Representations'}
-            </span>
+            <Layers className="h-5 w-5 shrink-0 max-md:hidden coral-text" aria-hidden="true" />
+            {/* One name everywhere, matching the button that opens it. */}
+            <span className="min-w-0 max-md:whitespace-nowrap">Ways to write it</span>
           </DialogTitle>
           <div className="h-0.5 rounded-full bg-[#2B2118]/10 dark:bg-[#FFF6EC]/10" />
           {/* Mobile keeps the header lean: subheader text and the reveal
               toggle are hidden, desktop keeps both. */}
           <DialogDescription className="max-md:hidden !text-[#6B5D4F] dark:!text-[#C9BBA8]">
             <span className="flex flex-row flex-wrap items-center gap-x-6 gap-y-3 max-md:gap-x-3 max-md:gap-y-2">
-              <span className="min-w-0">Explore different ways to write and understand your number!</span>
+              <span className="min-w-0">Four ways to write {number.toLocaleString()}.</span>
               <button
                 onClick={() => setRevealCards(!revealCards)}
                 className={`inline-flex items-center gap-2 rounded-full border-2 border-[#2B2118] px-4 py-2 text-[15px] font-semibold transition-colors ${COARSE_POINTER_TOUCH_TARGET} ${
@@ -93,8 +95,21 @@ export function NumberFormsDialog({ open, onOpenChange, number, selectedTab, set
                   boxShadow: '0 3px 0 rgba(43,33,24,0.15)',
                 }}
               >
-                {revealCards ? <EyeSlash className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                {revealCards ? 'Hide cards' : 'Reveal cards'}
+                {revealCards ? (
+                  <EyeSlash className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+                {/* Label says what happens next. Both labels are stacked in
+                    one grid cell so the button never changes width. */}
+                <span className="grid">
+                  <span className={`[grid-area:1/1] whitespace-nowrap ${revealCards ? 'invisible' : ''}`}>
+                    Show the cards
+                  </span>
+                  <span className={`[grid-area:1/1] whitespace-nowrap ${revealCards ? '' : 'invisible'}`}>
+                    Hide the cards
+                  </span>
+                </span>
               </button>
             </span>
           </DialogDescription>
@@ -127,42 +142,42 @@ export function NumberFormsDialog({ open, onOpenChange, number, selectedTab, set
                   className={`${COARSE_POINTER_TOUCH_TARGET} max-md:flex-none !rounded-full !text-[#2B2118] dark:!text-[#FFF6EC] data-[state=active]:!bg-[#2B2118] dark:data-[state=active]:!bg-[#FFF6EC] data-[state=active]:!text-white dark:data-[state=active]:!text-[#2B2118] data-[state=active]:!shadow-[0_2px_0_rgba(43,33,24,0.2)]`}
                   style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
                 >
-                  Word Form
+                  Word form
                 </TabsTrigger>
                 <TabsTrigger
                   value={NumberFormsDialogTab.UNIT}
                   className={`${COARSE_POINTER_TOUCH_TARGET} max-md:flex-none !rounded-full !text-[#2B2118] dark:!text-[#FFF6EC] data-[state=active]:!bg-[#2B2118] dark:data-[state=active]:!bg-[#FFF6EC] data-[state=active]:!text-white dark:data-[state=active]:!text-[#2B2118] data-[state=active]:!shadow-[0_2px_0_rgba(43,33,24,0.2)]`}
                   style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
                 >
-                  Unit Form
+                  Unit form
                 </TabsTrigger>
                 <TabsTrigger
                   value={NumberFormsDialogTab.EXPANDED}
                   className={`${COARSE_POINTER_TOUCH_TARGET} max-md:flex-none !rounded-full !text-[#2B2118] dark:!text-[#FFF6EC] data-[state=active]:!bg-[#2B2118] dark:data-[state=active]:!bg-[#FFF6EC] data-[state=active]:!text-white dark:data-[state=active]:!text-[#2B2118] data-[state=active]:!shadow-[0_2px_0_rgba(43,33,24,0.2)]`}
                   style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
                 >
-                  Expanded Form
+                  Expanded form
                 </TabsTrigger>
                 <TabsTrigger
                   value={NumberFormsDialogTab.STANDARD}
                   className={`${COARSE_POINTER_TOUCH_TARGET} max-md:flex-none !rounded-full !text-[#2B2118] dark:!text-[#FFF6EC] data-[state=active]:!bg-[#2B2118] dark:data-[state=active]:!bg-[#FFF6EC] data-[state=active]:!text-white dark:data-[state=active]:!text-[#2B2118] data-[state=active]:!shadow-[0_2px_0_rgba(43,33,24,0.2)]`}
                   style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
                 >
-                  Standard Form
+                  Standard form
                 </TabsTrigger>
               </TabsList>
               <div className="w-full relative">
                 <TabsContent value={NumberFormsDialogTab.EXPANDED} className="mt-0">
-                  <ExpandedForm className="min-h-[200px]" number={number} />
+                  <ExpandedForm className={reservedPanelClass} number={number} />
                 </TabsContent>
                 <TabsContent value={NumberFormsDialogTab.STANDARD} className="mt-0">
-                  <StandardForm className="min-h-[200px]" number={number} />
+                  <StandardForm className={reservedPanelClass} number={number} />
                 </TabsContent>
                 <TabsContent value={NumberFormsDialogTab.WORD} className="mt-0">
-                  <WordForm className="min-h-[200px]" number={number} />
+                  <WordForm className={reservedPanelClass} number={number} />
                 </TabsContent>
                 <TabsContent value={NumberFormsDialogTab.UNIT} className="mt-0">
-                  <UnitForm className="min-h-[200px]" number={number} />
+                  <UnitForm className={reservedPanelClass} number={number} />
                 </TabsContent>
               </div>
             </div>

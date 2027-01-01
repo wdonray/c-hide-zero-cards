@@ -16,7 +16,7 @@ async function seedAndGoto(page: Page) {
   await page.goto('/')
 }
 
-const SECTION_LABELS = ['Quick Start', 'Toolbar Features', 'Activities', 'Assessment'] as const
+const SECTION_LABELS = ['Quick start', 'Controls', 'Activities'] as const
 
 test.describe('mobile stacked sections', () => {
   test.use({
@@ -32,8 +32,8 @@ test.describe('mobile stacked sections', () => {
   async function openGuide(page: Page): Promise<Locator> {
     await page.getByRole('button', { name: 'More actions' }).click()
     const sheet = page.getByRole('dialog', { name: 'More actions' })
-    await sheet.getByTitle('Instructional Teachers Guide for Hide Zero Cards', { exact: true }).click()
-    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards - Teacher's Guide" })
+    await sheet.getByRole('button', { name: "Teacher's guide", exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards: Teacher's guide" })
     await expect(dialog).toBeVisible()
     return dialog
   }
@@ -46,16 +46,10 @@ test.describe('mobile stacked sections', () => {
     // No redundant outer headings: each section component renders its own
     // descriptive h3, and the section stays labeled in the a11y tree.
     for (const label of SECTION_LABELS) {
-      await expect(dialog.getByRole('heading', { name: label, exact: true })).toHaveCount(0)
       await expect(dialog.getByRole('region', { name: label })).toBeVisible()
     }
 
-    const contentHeadings = [
-      'Quick Start (2 minutes)',
-      'Toolbar Features Guide',
-      'Interactive Learning Activities',
-      'Assessment & Learning Checks',
-    ]
+    const contentHeadings = ['Quick start (2 minutes)', 'Controls', 'Activities']
     for (const name of contentHeadings) {
       await expect(dialog.getByRole('heading', { name })).toBeVisible()
     }
@@ -70,17 +64,16 @@ test.describe('mobile stacked sections', () => {
 
   test('each section renders its guide content', async ({ page }) => {
     const dialog = await openGuide(page)
-    await expect(dialog.getByRole('heading', { name: 'Quick Start (2 minutes)' })).toBeVisible()
-    await expect(dialog.getByRole('heading', { name: 'Toolbar Features Guide' })).toBeVisible()
-    await expect(dialog.getByRole('heading', { name: 'Interactive Learning Activities' })).toBeVisible()
-    await expect(dialog.getByRole('heading', { name: 'Assessment & Learning Checks' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Quick start (2 minutes)' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Controls', exact: true })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Activities', exact: true })).toBeVisible()
   })
 
   test('sections are reachable by vertical scroll with no horizontal overflow', async ({ page }) => {
     const dialog = await openGuide(page)
-    const lastSection = dialog.getByRole('region', { name: 'Assessment' })
+    const lastSection = dialog.getByRole('region', { name: 'Activities' })
     await lastSection.scrollIntoViewIfNeeded()
-    await expect(dialog.getByRole('heading', { name: 'Assessment & Learning Checks' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Activities', exact: true })).toBeVisible()
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -90,7 +83,7 @@ test.describe('mobile stacked sections', () => {
 
   test('footer close action still works with the stacked layout', async ({ page }) => {
     const dialog = await openGuide(page)
-    await dialog.getByRole('button', { name: "Let's Start Teaching!" }).click()
+    await dialog.getByRole('button', { name: 'Start teaching' }).click()
     await expect(dialog).toBeHidden()
   })
 })
@@ -105,17 +98,17 @@ test.describe('desktop tabs unchanged', () => {
   })
 
   test('tab row still works on desktop', async ({ page }) => {
-    await page.getByRole('button', { name: 'Guide' }).click()
-    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards - Teacher's Guide" })
+    await page.getByRole('button', { name: "Teacher's guide" }).click()
+    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards: Teacher's guide" })
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('tablist')).toHaveCount(1)
     // No stacked section headings on desktop.
-    await expect(dialog.getByRole('heading', { name: 'Quick Start', exact: true })).toHaveCount(0)
+    await expect(dialog.getByRole('heading', { name: 'Quick start', exact: true })).toHaveCount(0)
 
-    await expect(dialog.getByRole('heading', { name: 'Quick Start (2 minutes)' })).toBeVisible()
-    await dialog.getByRole('tab', { name: 'Toolbar Features' }).click()
-    await expect(dialog.getByRole('heading', { name: 'Toolbar Features Guide' })).toBeVisible()
-    await dialog.getByRole('tab', { name: 'Assessment' }).click()
-    await expect(dialog.getByRole('heading', { name: 'Assessment & Learning Checks' })).toBeVisible()
+    await expect(dialog.getByRole('heading', { name: 'Quick start (2 minutes)' })).toBeVisible()
+    await dialog.getByRole('tab', { name: 'Controls' }).click()
+    await expect(dialog.getByRole('heading', { name: 'Controls', exact: true })).toBeVisible()
+    await dialog.getByRole('tab', { name: 'Activities' }).click()
+    await expect(dialog.getByRole('heading', { name: 'Activities', exact: true })).toBeVisible()
   })
 })

@@ -12,7 +12,7 @@ const mockUseIsMobile = vi.mocked(useIsMobile)
 
 function openDialog() {
   render(<InstructionalGuideDialog />)
-  fireEvent.click(screen.getByTitle('Instructional Teachers Guide for Hide Zero Cards'))
+  fireEvent.click(screen.getByRole('button', { name: "Teacher's guide" }))
 }
 
 beforeEach(() => {
@@ -25,14 +25,13 @@ describe('InstructionalGuideDialog', () => {
     openDialog()
 
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
-    for (const label of ['Quick Start', 'Toolbar Features', 'Activities', 'Assessment']) {
-      // No redundant outer heading: each section component renders its own
-      // descriptive h3 ("Quick Start (2 minutes)", ...).
-      expect(screen.queryByRole('heading', { name: label })).not.toBeInTheDocument()
-      // ...but the section stays labeled in the accessibility tree.
+    for (const label of ['Quick start', 'Controls', 'Activities']) {
+      // Each section stays labeled in the accessibility tree, and renders
+      // its own h3 inside the region (no extra outer heading).
       expect(screen.getByRole('region', { name: label })).toBeInTheDocument()
     }
-    expect(screen.getByRole('heading', { name: 'Quick Start (2 minutes)' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Quick start' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Quick start (2 minutes)' })).toBeInTheDocument()
   })
 
   it('renders the tabbed layout on desktop', () => {
@@ -40,7 +39,8 @@ describe('InstructionalGuideDialog', () => {
     openDialog()
 
     expect(screen.getByRole('tablist')).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Quick Start' })).not.toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Quick Start' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByRole('heading', { name: 'Quick start' })).not.toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Quick start' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByRole('tab', { name: 'Assessment' })).not.toBeInTheDocument()
   })
 })

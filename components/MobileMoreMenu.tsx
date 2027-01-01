@@ -13,11 +13,24 @@ import { VERSION } from '@/lib/version'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
+const baloo = { fontFamily: 'var(--font-baloo), system-ui, sans-serif' } as const
+
+// Every sheet row shares one shape: same height, same label size and
+// weight, same right-hand affordance slot, and a divider under each row.
+const rowClass = 'flex min-h-14 items-center justify-between gap-4 border-b py-2'
+const rowLabelClass = 'text-[15px] font-medium text-[#2B2118] dark:text-[#FFF6EC]'
+const rowValueClass =
+  'flex shrink-0 items-center gap-1 text-sm font-medium whitespace-nowrap text-[#6B5D4F] transition-colors group-hover:text-[#2B2118] group-active:text-[#2B2118] dark:text-[#C9BBA8] dark:group-hover:text-[#FFF6EC] dark:group-active:text-[#FFF6EC]'
+const footerLinkClass =
+  'inline-flex min-h-11 items-center px-1 text-sm font-medium text-[#6B5D4F] transition-colors hover:text-[#2B2118] dark:text-[#C9BBA8] dark:hover:text-[#FFF6EC]'
+
 function MenuRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-14 items-center justify-between gap-4 border-b py-2 last:border-b-0">
-      <span className="text-sm font-medium">{label}</span>
-      <div className="flex shrink-0 items-center">{children}</div>
+    <div className={rowClass}>
+      <span className={rowLabelClass} style={baloo}>
+        {label}
+      </span>
+      <div className="flex min-w-11 shrink-0 items-center justify-end">{children}</div>
     </div>
   )
 }
@@ -53,7 +66,9 @@ export function MobileMoreMenu({
     <Dialog>
       <DialogTrigger className={triggerClassName} aria-label="More actions" title="More actions">
         <DotsThree className={iconClassName} weight="bold" aria-hidden="true" />
-        <span className="text-[10px] font-medium leading-none">More</span>
+        <span className="text-[11px] leading-tight font-semibold" style={baloo}>
+          More
+        </span>
       </DialogTrigger>
       <DialogPortal>
         <DialogOverlay />
@@ -91,13 +106,31 @@ export function MobileMoreMenu({
             </MenuRow>
             <DialogPrimitive.Close asChild>
               <Link
-                href="/analytics"
-                title="Public traffic statistics"
-                aria-label="Analytics, view public traffic statistics"
-                className="group flex min-h-14 items-center justify-between gap-4 py-2"
+                href="/about"
+                title="About, how it works"
+                aria-label="About, how it works"
+                className={`group ${rowClass}`}
               >
-                <span className="text-sm font-medium">Analytics</span>
-                <span className="flex items-center gap-1 text-sm text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
+                <span className={rowLabelClass} style={baloo}>
+                  About
+                </span>
+                <span className={rowValueClass}>
+                  How it works
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </span>
+              </Link>
+            </DialogPrimitive.Close>
+            <DialogPrimitive.Close asChild>
+              <Link
+                href="/analytics"
+                title="Analytics, view public traffic statistics"
+                aria-label="Analytics, view public traffic statistics"
+                className={`group ${rowClass}`}
+              >
+                <span className={rowLabelClass} style={baloo}>
+                  Analytics
+                </span>
+                <span className={rowValueClass}>
                   Traffic stats
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </span>
@@ -108,10 +141,12 @@ export function MobileMoreMenu({
                 href="/version"
                 title="App version and release history"
                 aria-label={`App version v${VERSION}, view release history`}
-                className="group flex min-h-14 items-center justify-between gap-4 py-2"
+                className={`group ${rowClass} border-b-0`}
               >
-                <span className="text-sm font-medium">App version</span>
-                <span className="flex items-center gap-1 text-sm text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
+                <span className={rowLabelClass} style={baloo}>
+                  App version
+                </span>
+                <span className={rowValueClass}>
                   v{VERSION}
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </span>
@@ -121,14 +156,14 @@ export function MobileMoreMenu({
           <div className="mt-2 border-t pt-4">
             <nav
               aria-label="About Donray Williams"
-              className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+              className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
             >
               <a
                 href="https://www.donray.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                title="Donray Williams - Personal Website"
+                className={footerLinkClass}
+                title="donray.dev, Donray Williams personal website"
               >
                 donray.dev
               </a>
@@ -136,24 +171,20 @@ export function MobileMoreMenu({
                 href="https://www.linkedin.com/in/donrayxwilliams/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                title="Donray Williams - LinkedIn"
+                className={footerLinkClass}
+                title="LinkedIn, Donray Williams"
               >
                 LinkedIn
               </a>
-              <BuyMeACoffeeButton variant="ghost" size="sm" />
-              <Link
-                href="/privacy"
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                title="Privacy policy"
-              >
+              <BuyMeACoffeeButton
+                variant="ghost"
+                size="sm"
+                className="min-h-11 text-sm font-normal [&_svg]:animate-none"
+              />
+              <Link href="/privacy" className={footerLinkClass} title="Privacy policy">
                 Privacy
               </Link>
-              <Link
-                href="/terms"
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                title="Terms of use"
-              >
+              <Link href="/terms" className={footerLinkClass} title="Terms of use">
                 Terms
               </Link>
             </nav>

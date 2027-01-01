@@ -3,13 +3,7 @@
 import { useLayoutEffect, useMemo, useEffect, useRef, useState } from 'react'
 import { DraggableCard } from '@/components/DraggableCard'
 import { PLACE_VALUES, NumberFormsDialogTab } from '@/lib/constants'
-import {
-  getMobileCardMetrics,
-  getPeekText,
-  getRightAlignedFanPositions,
-  peekCharCount,
-  estimatePeekWidthPx,
-} from '@/lib/cardLayout'
+import { getMobileCardMetrics, getRightAlignedFanPositions, peekCharCount, estimatePeekWidthPx } from '@/lib/cardLayout'
 import { useHeaderContext } from '@/lib/useHeaderContext'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { reportError } from '@/lib/report-error'
@@ -33,20 +27,9 @@ export function HomePageClient() {
   } = useHeaderContext()
   const isMobile = useIsMobile()
 
-  // On first load, if no number is set, roll a randomized example so the
-  // page is never empty. The user sees cards immediately instead of
-  // instructions telling them what to do. Synchronous (no dice-roll delay)
-  // so the example is present on the first paint.
-  useEffect(() => {
-    if (inputNumber === null) {
-      const min = 1
-      const max = 9999
-      const randomNumber = Math.floor(Math.random() * (max - min + 1)) + min
-      setInputNumber(randomNumber)
-    }
-    // Mount-only: the user clearing the input afterwards is intentional.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // First load seeds 2,609 in the header context state, so the fan is
+  // present on first paint. Clearing the input afterwards is intentional
+  // and shows the workspace prompt below.
 
   const [selectedTab, setSelectedTab] = useState<NumberFormsDialogTab>(NumberFormsDialogTab.WORD)
 
@@ -73,35 +56,21 @@ export function HomePageClient() {
       .reverse()
   }, [inputNumber])
 
-  // Peek text per card: the visible strip at fan home ("3,", "7", "4",
-  // "3"). The full text is really rendered underneath; the next card
-  // overlaps and covers everything past the peek, so pulling a tile out
-  // reveals the full value. The font-size model uses peeks because the
-  // fan's visible width is the sum of the peeks.
-  const peekTexts = useMemo(() => cards.map((card) => getPeekText(card.firstDigit, card.placeValue)), [cards])
-
-  // Card sizing: the fan's visible width is the sum of the peeks, so the
-  // model gives a synchronous first guess from the peek texts (so the font
-  // size is correct on the very first paint after the number changes).
-  // After the fan is measured empirically, if it overflows the available
-  // width the correction scales the font down proportionally
-  // (scaleFontSizeToFit) and the fan is re-measured. This guarantees fit
-  // on any device, regardless of how its fonts, letter-spacing, or padding
-  // render relative to the model. The correction is keyed by the inputs
-  // that produced it, so the layout effect never applies a stale
-  // correction. Runs on mobile and desktop.
+  // Card sizing: desktop is a fixed 60px. Mobile is a fixed 54px hero
+  // size up to 7 digits, stepping down by digit count at 8+ digits so the
+  // widest card (the right-aligned fan extent) fits a phone viewport
+  // instead of clipping (see getMobileCardMetrics). The size is a function
+  // of digit count and viewport width only, correct on the first paint
+  // after the number changes, with no measured shrink-to-fit correction.
   const baseFontSize = useMemo(
     () =>
-      typeof window !== 'undefined' && peekTexts.length > 0
+      typeof window !== 'undefined' && cards.length > 0
         ? isMobile
-          ? getMobileCardMetrics(peekTexts, window.innerWidth).fontSize
+          ? getMobileCardMetrics(cards.length, window.innerWidth).fontSize
           : 60
         : null,
-    [isMobile, peekTexts]
+    [isMobile, cards.length]
   )
-  // Owner 2026-10-08: no shrink-to-fit correction. mobileMetrics is just
-  // the base font size (always 60); the sizingCorrection state and the
-  // scaleFontSizeToFit empirical loop were removed.
   const mobileMetrics = useMemo(() => {
     if (baseFontSize === null) return null
     // On desktop, keep the Tailwind text-6xl rendering untouched.
@@ -197,7 +166,7 @@ export function HomePageClient() {
         ? prev
         : { key: measureKey, extent, height, naturals, itemX }
     )
-  }, [measureKey, cards, cards.length, measureTick, baseFontSize, isMobile, peekTexts, mobileMetrics])
+  }, [measureKey, cards, cards.length, measureTick, baseFontSize, isMobile, mobileMetrics])
 
   // Re-measure once web fonts arrive (card widths are text-driven) and on
   // resize/zoom (the fan metrics depend on the viewport width).
@@ -275,6 +244,14 @@ export function HomePageClient() {
           <div
             className={`relative w-full ${isHeaderCollapsed ? 'h-128' : 'h-120'} max-md:h-auto max-md:min-h-[280px] max-md:flex-1 transition-[height] duration-300 flex items-center justify-center`}
           >
+            {!inputNumber && (
+              <p
+                className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-[20px] font-semibold text-[#6B5D4F] dark:text-[#C9BBA8]"
+                style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
+              >
+                Type a number or tap Roll
+              </p>
+            )}
             <div
               ref={fanRef}
               role="application"

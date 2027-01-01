@@ -17,12 +17,6 @@ describe('getErrorMessage', () => {
 
   it('maps Response objects by status code', () => {
     expect(errorToast.getErrorMessage(new Response(null, { status: 400 }))).toBe("That didn't work. Please try again.")
-    expect(errorToast.getErrorMessage(new Response(null, { status: 401 }))).toBe(
-      'Your session expired. Please sign in again.'
-    )
-    expect(errorToast.getErrorMessage(new Response(null, { status: 403 }))).toBe(
-      "You don't have permission to do that."
-    )
     expect(errorToast.getErrorMessage(new Response(null, { status: 404 }))).toBe(
       "That wasn't found. It may have been moved or deleted."
     )
@@ -41,7 +35,8 @@ describe('getErrorMessage', () => {
   })
 
   it('maps unlisted statuses to the generic fallback', () => {
-    for (const status of [200, 301, 418]) {
+    // 401/403 included: no login in this app, so no auth-specific message.
+    for (const status of [200, 301, 401, 403, 418]) {
       expect(errorToast.getErrorMessage(new Response(null, { status }))).toBe('Something went wrong. Please try again.')
     }
   })

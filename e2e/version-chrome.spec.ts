@@ -33,8 +33,8 @@ test.describe('desktop /version chrome', () => {
     await expect(page.getByRole('heading', { name: 'Version' })).toBeVisible()
 
     // Desktop toolbar actions (Roll/Mix/Zero/...) must not render.
-    await expect(page.getByTitle('Randomize card position', { exact: true })).toHaveCount(0)
-    await expect(page.getByTitle('Roll a random number', { exact: false })).toHaveCount(0)
+    await expect(page.getByTitle('Mix, scatter the cards', { exact: true })).toHaveCount(0)
+    await expect(page.getByTitle('Roll, random number', { exact: false })).toHaveCount(0)
 
     // App header with the home link and the footer stay.
     await expect(page.getByRole('link', { name: 'Hide Zero Cards home' })).toBeVisible()
@@ -61,7 +61,7 @@ test.describe('desktop /version chrome', () => {
 
   test('toolbar still renders on the home page', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByTitle('Randomize card position', { exact: true })).toBeVisible()
+    await expect(page.getByTitle('Mix, scatter the cards', { exact: true })).toBeVisible()
   })
 })
 
@@ -91,10 +91,10 @@ test.describe('mobile /version chrome (PR #47 regression guard)', () => {
   test('no action bar on /version, present on home', async ({ page }) => {
     await page.goto('/version')
     await expect(page.getByRole('heading', { name: 'Version' })).toBeVisible()
-    // Bar buttons are aria-labelled by their title ("Randomize card position").
-    await expect(page.getByRole('button', { name: 'Randomize card position' })).toHaveCount(0)
+    // Bar buttons are aria-labelled by their title ("Mix, scatter the cards").
+    await expect(page.getByRole('button', { name: 'Mix, scatter the cards' })).toHaveCount(0)
 
     await page.goto('/')
-    await expect(page.getByRole('button', { name: 'Randomize card position' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Mix, scatter the cards' })).toBeVisible()
   })
 })

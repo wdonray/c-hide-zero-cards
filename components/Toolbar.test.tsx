@@ -79,30 +79,32 @@ describe('Toolbar', () => {
     const toggleZeroCards = vi.fn()
     mockContext({ toggleZeroCards })
     render(<Toolbar />)
-    // The visible label is the (legacy) state label, not the title.
-    fireEvent.click(screen.getByRole('button', { name: 'Show zeros' }))
+    // Zeros are shown, so the label names the next action.
+    fireEvent.click(screen.getByRole('button', { name: 'Hide zeros' }))
     expect(toggleZeroCards).toHaveBeenCalledTimes(1)
   })
 
-  it('reflects the hidden state in the toggle title', () => {
+  it('offers Show zeros with a Zeros hidden readout while zeros are hidden', () => {
     mockContext({ showZeroCards: false })
-    render(<Toolbar />)
-    const button = screen.getByRole('button', { name: 'Hide zeros' })
-    expect(button).toBeEnabled()
-    expect(button).toHaveAttribute('title', 'Show zero cards')
-  })
-
-  it('keeps the toggle enabled at fan home', () => {
     render(<Toolbar />)
     const button = screen.getByRole('button', { name: 'Show zeros' })
     expect(button).toBeEnabled()
-    expect(button).toHaveAttribute('title', 'Hide zero cards')
+    expect(button).toHaveAttribute('title', 'Show zeros')
+    expect(screen.getByRole('status')).toHaveTextContent('Zeros hidden')
+  })
+
+  it('offers Hide zeros with a Zeros shown readout at fan home', () => {
+    render(<Toolbar />)
+    const button = screen.getByRole('button', { name: 'Hide zeros' })
+    expect(button).toBeEnabled()
+    expect(button).toHaveAttribute('title', 'Hide zeros')
+    expect(screen.getByRole('status')).toHaveTextContent('Zeros shown')
   })
 
   it('disables actions that need a number when the input is empty', () => {
     mockContext({ inputNumber: null })
     render(<Toolbar />)
-    expect(screen.getByRole('button', { name: 'Show zeros' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Hide zeros' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Mix' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Clear' })).toBeDisabled()
@@ -112,28 +114,39 @@ describe('Toolbar', () => {
 
   // Owner decision 2026-10-16 (issue #141): the hide-zeros toggle is a
   // fan-home-only control. Scattered cards always reveal zeros (displacing
-  // reveals), so the toggle would be a visual no-op there and is disabled
-  // with an explanatory title. The preference itself is untouched and
-  // auto-restores on Reset.
-  it('disables the hide-zeros toggle while cards are scattered', () => {
+  // reveals), so the toggle would be a visual no-op there and is disabled.
+  // The reason is visible text in the reserved readout line, not only a
+  // tooltip. The preference itself is untouched and auto-restores on Reset.
+  it('disables the hide-zeros toggle while cards are scattered, with a visible reason', () => {
     const toggleZeroCards = vi.fn()
     mockContext({ cardsMoved: true, toggleZeroCards })
     render(<Toolbar />)
 
-    const button = screen.getByRole('button', { name: 'Show zeros' })
+    const button = screen.getByRole('button', { name: 'Hide zeros' })
     expect(button).toBeDisabled()
-    expect(button).toHaveAttribute('title', 'Return cards to the fan to hide zeros')
+    expect(button).toHaveAttribute('title', 'Reset cards to hide zeros')
+    expect(button).toHaveAttribute('aria-describedby', 'zero-toggle-reason')
+    expect(screen.getByText('Reset cards to hide zeros')).toBeVisible()
     // Clicking a disabled button must not toggle.
     fireEvent.click(button)
     expect(toggleZeroCards).not.toHaveBeenCalled()
   })
 
-  it('keeps the action title when scattered but no number is set', () => {
-    mockContext({ cardsMoved: true, inputNumber: null })
+  it('names showing in the reason while zeros are hidden and cards are scattered', () => {
+    mockContext({ cardsMoved: true, showZeroCards: false })
     render(<Toolbar />)
     const button = screen.getByRole('button', { name: 'Show zeros' })
     expect(button).toBeDisabled()
-    expect(button).toHaveAttribute('title', 'Hide zero cards')
+    expect(screen.getByText('Reset cards to show zeros')).toBeVisible()
+  })
+
+  it('keeps the action title when scattered but no number is set', () => {
+    mockContext({ cardsMoved: true, inputNumber: null })
+    render(<Toolbar />)
+    const button = screen.getByRole('button', { name: 'Hide zeros' })
+    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('title', 'Hide zeros')
+    expect(screen.queryByText(/Reset cards to/)).not.toBeInTheDocument()
   })
 
   it('disables Roll and animates the dice while a roll is in flight', () => {

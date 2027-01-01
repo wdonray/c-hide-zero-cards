@@ -4,8 +4,10 @@ import {
   APP_HEADER_ID,
   APP_TOOLBAR_ID,
   NUMBER_INPUT_ID,
+  NUMBER_INPUT_WRAP_ID,
   APP_FOOTER_ID,
   MOBILE_ACTION_BAR_ID,
+  MOBILE_ZERO_STATE_ID,
 } from './scatterArea'
 
 function domRect(x: number, y: number, width: number, height: number): DOMRect {
@@ -33,7 +35,8 @@ describe('measureScatterArea', () => {
       [NUMBER_INPUT_ID]: domRect(0, 120, 1024, 64),
       [APP_FOOTER_ID]: domRect(0, 700, 1024, 56),
     })
-    expect(measureScatterArea()).toEqual({ x: 0, y: 184, width: 1024, height: 516 })
+    // Inset 12px on every side so cards never touch chrome or edges.
+    expect(measureScatterArea()).toEqual({ x: 12, y: 196, width: 1000, height: 492 })
   })
 
   it('measures the mobile strip: input bottom to action bar top', () => {
@@ -43,11 +46,17 @@ describe('measureScatterArea', () => {
     stubChrome({
       [APP_HEADER_ID]: domRect(0, 0, 375, 56),
       [NUMBER_INPUT_ID]: domRect(16, 72, 343, 56),
+      // The input wrapper includes the reserved hint line below the input,
+      // so the scatter starts under the hint, not under the input alone.
+      [NUMBER_INPUT_WRAP_ID]: domRect(16, 72, 343, 76),
       [APP_FOOTER_ID]: domRect(0, 0, 0, 0),
+      // The zero-state readout strip sits above the action bar and bounds
+      // the scatter bottom, so mixed cards never cover the readout.
+      [MOBILE_ZERO_STATE_ID]: domRect(0, 566, 375, 28),
       [MOBILE_ACTION_BAR_ID]: domRect(0, 594, 375, 73),
     })
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375)
-    expect(measureScatterArea()).toEqual({ x: 0, y: 128, width: 375, height: 466 })
+    expect(measureScatterArea()).toEqual({ x: 12, y: 160, width: 351, height: 394 })
   })
 
   it('returns null when no top chrome is measurable', () => {

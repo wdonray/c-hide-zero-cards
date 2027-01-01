@@ -53,14 +53,63 @@ export function compareVersions(a: string, b: string): number {
 }
 
 /**
- * Pull a one-line summary from a release body: the first PR title, e.g.
- * "  - Fix project card locators (80946f4)" -> "Fix project card locators".
+ * Release notes are written for the people who built the change, but the
+ * /version page is read by teachers. These helpers turn a raw PR title
+ * into one plain sentence: markdown stripped, the conventional-commit
+ * prefix ("feat(forms):") dropped, and build jargon said in plain words.
+ * Housekeeping titles (chore, test, ci, and friends) are skipped in
+ * favor of the next real change, so a release that only tidied up shows
+ * no summary at all rather than a line of jargon.
+ */
+const HOUSEKEEPING_TYPES = new Set(['chore', 'test', 'ci', 'build', 'docs', 'style'])
+
+const JARGON: Array<[RegExp, string]> = [
+  [/\be2e tests\b/gi, 'browser tests'],
+  [/\be2e\b/gi, 'browser testing'],
+  [/\bbombadil\b/gi, 'automated screen checks'],
+  [/\bsentry\b/gi, 'error reporting'],
+  [/\bci\b/gi, 'automated checks'],
+]
+
+/** Clean one raw PR title into a plain sentence, or null if nothing is left. */
+export function cleanReleaseSummary(title: string): string | null {
+  let text = title.trim()
+  // Drop the conventional-commit prefix, scope included: "fix(forms): x".
+  text = text.replace(/^(feat|fix|perf|refactor|revert|chore|test|ci|build|docs|style)(\([^)]*\))?!?:\s*/i, '')
+  // Strip markdown: links keep their words, emphasis and code lose markers.
+  text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+  text = text.replace(/(\*\*|__|\*|`)/g, '').replace(/_/g, ' ')
+  // Drop trailing issue references: "(#123)" or "#123".
+  text = text.replace(/\s*\(?#\d+\)?\s*$/, '')
+  for (const [pattern, plain] of JARGON) {
+    text = text.replace(pattern, plain)
+  }
+  // No em dashes in user-facing copy; a comma reads the same.
+  text = text.replace(/\s*[\u2014\u2013]\s*/g, ', ')
+  text = text.replace(/\s+/g, ' ').trim()
+  if (!text) return null
+  const sentence = text.charAt(0).toUpperCase() + text.slice(1)
+  return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
+}
+
+/**
+ * Pull a one-line summary from a release body: the first PR title that
+ * describes a real change, cleaned into a plain sentence, e.g.
+ * "  - feat(about): **Show** the fan (80946f4)" -> "Show the fan.".
  */
 export function summarizeRelease(body: string | null): string | null {
   if (!body) return null
-  const match = body.match(/^\s*-\s+(.+?)\s*\([0-9a-f]{7,40}\)\s*$/m)
-  const summary = match?.[1]?.trim()
-  return summary ? summary : null
+  for (const line of body.split('\n')) {
+    const match = line.match(/^\s*-\s+(.+?)\s*\([0-9a-f]{7,40}\)\s*$/)
+    if (!match) continue
+    const title = match[1].trim()
+    const type = title.match(/^([a-z]+)(\([^)]*\))?!?:/i)?.[1]?.toLowerCase()
+    if (type && HOUSEKEEPING_TYPES.has(type)) continue
+    if (/^bump version\b/i.test(title)) continue
+    const summary = cleanReleaseSummary(title)
+    if (summary) return summary
+  }
+  return null
 }
 
 export function formatDate(value: string | null): string | null {

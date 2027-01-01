@@ -3,14 +3,14 @@ import Link from 'next/link'
 import EnablePageScroll from '@/components/EnablePageScroll'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Hide Zero Cards',
+  title: 'Privacy policy | Hide Zero Cards',
   description: 'How Hide Zero Cards collects, uses, and protects visitor information.',
   alternates: {
     canonical: '/privacy',
   },
 }
 
-const EFFECTIVE_DATE = 'October 10, 2026'
+const EFFECTIVE_DATE = 'January 1, 2027'
 const CONTACT_EMAIL = 'donrayxwilliams@gmail.com'
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -38,19 +38,19 @@ export default function PrivacyPolicyPage() {
           className="text-3xl font-bold tracking-tight text-[#2B2118] dark:text-[#FFF6EC]"
           style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
         >
-          Privacy Policy
+          Privacy policy
         </h1>
         <p className="text-[#6B5D4F] dark:text-[#C9BBA8]">Effective date: {EFFECTIVE_DATE}</p>
       </div>
 
       <div className="space-y-3 text-[#6B5D4F] dark:text-[#C9BBA8] leading-relaxed">
         <p>
-          Hide Zero Cards (&ldquo;this site&rdquo;) is a free place-value card game run by Donray Williams. This policy
+          Hide Zero Cards (&ldquo;this site&rdquo;) is a free place-value tool run by Donray Williams. This policy
           explains what information is collected when you visit, why it is collected, and what choices you have. If you
           have questions about this policy, contact{' '}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="underline text-[#C14E33] hover:text-[#8F3520] dark:text-[#FFB09A] dark:hover:text-[#FFD0C0]"
+            className="underline coral-text hover:text-[#8F3520] dark:hover:text-[#FFD0C0]"
           >
             {CONTACT_EMAIL}
           </a>
@@ -62,15 +62,14 @@ export default function PrivacyPolicyPage() {
         <p>This site collects a deliberately small amount of information:</p>
         <ul className="list-disc pl-6 space-y-2">
           <li>
-            <strong className="text-[#2B2118] dark:text-[#FFF6EC]">Anonymous visit statistics.</strong> Each page load
-            records a page view. To count unique visitors, the server creates a one-way salted SHA-256 hash of your IP
-            address combined with your browser&apos;s user agent string. The raw IP address is never stored, and the
-            hash cannot be reversed to reveal it. A visitor who returns later produces the same hash, so repeat visits
-            are counted once. Aggregate totals (page views and unique visitor counts) are shown publicly on the{' '}
-            <Link
-              href="/analytics"
-              className="underline text-[#C14E33] hover:text-[#8F3520] dark:text-[#FFB09A] dark:hover:text-[#FFD0C0]"
-            >
+            <strong className="text-[#2B2118] dark:text-[#FFF6EC]">Anonymous visit statistics.</strong> Each page is
+            counted once per browsing session, so reloading a page or opening it again in the same session does not add
+            another count. A visitor is counted as a unique visitor only after they scroll. To count unique visitors
+            without storing who they are, the server creates a one-way salted SHA-256 hash of your IP address combined
+            with your browser&apos;s user agent string. The raw IP address is never stored, and the hash cannot be
+            reversed to reveal it. A visitor who returns later produces the same hash, so repeat visits are counted
+            once. Totals (page views and unique visitor counts) are shown publicly on the{' '}
+            <Link href="/analytics" className="underline coral-text hover:text-[#8F3520] dark:hover:text-[#FFD0C0]">
               analytics page
             </Link>
             .
@@ -81,18 +80,22 @@ export default function PrivacyPolicyPage() {
             information. These reports help fix bugs. They are not used for tracking or advertising.
           </li>
           <li>
-            <strong className="text-[#2B2118] dark:text-[#FFF6EC]">On-device preferences.</strong> Your browser&apos;s
-            localStorage remembers interface preferences, such as whether you have seen the welcome dialog and whether
-            the header is collapsed. This data stays on your device and is never sent to the server.
+            <strong className="text-[#2B2118] dark:text-[#FFF6EC]">On-device preferences.</strong> Your browser stores a
+            few small preferences on your device: your light or dark theme choice, whether the header is collapsed, and
+            whether you have seen the first-time tip. This data stays on your device and is never sent to the server.
+            Separately, session storage remembers which pages have already been counted in this browsing session, so
+            each page is counted only once. That note is cleared when you close the tab.
           </li>
         </ul>
       </Section>
 
       <Section id="what-we-dont-collect" title="What we do not collect">
         <p>
-          This site has no accounts, no sign-in, and no sign-up. It does not ask for your name, email address, or any
-          other personal details. It sets no cookies of its own, runs no advertising, takes no payments, and has no
-          comments, contact forms, or user-generated content.
+          This site has no student accounts, no sign-in, and no sign-up. It does not ask for your name, email address,
+          or any other personal details. It sets no cookies of its own and runs no advertising. The tool is free and
+          takes no payments itself. The only way to pay anything is the optional &ldquo;Buy me a coffee&rdquo; link in
+          the footer, which opens that company&apos;s website. Any payment happens there, under their privacy policy,
+          and this site never sees your card details. There are no comments, contact forms, or user-generated content.
         </p>
       </Section>
 
@@ -108,8 +111,8 @@ export default function PrivacyPolicyPage() {
       <Section id="retention" title="How long we keep it">
         <p>
           Page-view counts and visitor hashes are kept indefinitely so that long-term statistics remain accurate. Error
-          reports are kept according to Sentry&apos;s retention settings. On-device preferences persist in your browser
-          until you clear them.
+          reports are kept according to Sentry&apos;s retention settings. On-device preferences stay in your browser
+          until you clear them, and the session note is cleared when you close the tab.
         </p>
       </Section>
 
@@ -123,6 +126,16 @@ export default function PrivacyPolicyPage() {
           <li>
             <strong className="text-[#2B2118] dark:text-[#FFF6EC]">Sentry.</strong> Error reporting, as described above.
           </li>
+          <li>
+            <strong className="text-[#2B2118] dark:text-[#FFF6EC]">Buy Me a Coffee.</strong> Only if you click the
+            &ldquo;Buy me a coffee&rdquo; link in the footer. That opens their website, and anything you do there,
+            including any payment, is handled by them under their privacy policy.
+          </li>
+          <li>
+            <strong className="text-[#2B2118] dark:text-[#FFF6EC]">GitHub.</strong> The version page loads the list of
+            releases from GitHub, so your browser asks GitHub for that list when you open the page. Release links also
+            take you to GitHub. What GitHub receives and keeps is covered by their privacy policy.
+          </li>
         </ul>
       </Section>
 
@@ -134,7 +147,7 @@ export default function PrivacyPolicyPage() {
           and want to exercise a privacy right, contact{' '}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="underline text-[#C14E33] hover:text-[#8F3520] dark:text-[#FFB09A] dark:hover:text-[#FFD0C0]"
+            className="underline coral-text hover:text-[#8F3520] dark:hover:text-[#FFD0C0]"
           >
             {CONTACT_EMAIL}
           </a>{' '}
@@ -144,13 +157,14 @@ export default function PrivacyPolicyPage() {
 
       <Section id="children" title="Children's privacy">
         <p>
-          This site is a general-audience card game and is not directed at children under 13. It does not knowingly
-          collect personal information from children. Because the site has no accounts and asks for no personal details
-          from anyone, there is no mechanism for a child to provide personal information here. If you are a parent or
-          guardian and believe a child has provided personal information through this site, contact{' '}
+          This site is a teaching tool made for teachers to use with their class. It is not directed at children under
+          13. It does not knowingly collect personal information from children. Because the site has no accounts and
+          asks for no personal details from anyone, there is no mechanism for a child to provide personal information
+          here. If you are a parent or guardian and believe a child has provided personal information through this site,
+          contact{' '}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="underline text-[#C14E33] hover:text-[#8F3520] dark:text-[#FFB09A] dark:hover:text-[#FFD0C0]"
+            className="underline coral-text hover:text-[#8F3520] dark:hover:text-[#FFD0C0]"
           >
             {CONTACT_EMAIL}
           </a>{' '}

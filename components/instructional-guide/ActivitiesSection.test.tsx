@@ -3,20 +3,20 @@ import { render, screen } from '@testing-library/react'
 import { ActivitiesSection } from './ActivitiesSection'
 
 describe('ActivitiesSection', () => {
-  it('renders the five activities and classroom tips', () => {
+  it('renders the five activities and classroom notes', () => {
     render(<ActivitiesSection />)
-    expect(screen.getByText('Interactive Learning Activities')).toBeInTheDocument()
-    expect(screen.getByText('Classroom Implementation Tips')).toBeInTheDocument()
+    expect(screen.getByText('Activities')).toBeInTheDocument()
     for (const activity of [
-      'Activity 1: Number Exploration',
-      'Activity 2: Card Sorting Challenge',
-      'Activity 3: Number Forms Exploration',
-      'Activity 4: Random Number Practice',
-      'Activity 5: Zero Card Investigation',
+      '1. Pull a card out',
+      '2. Hide the zero',
+      '3. Mix and rebuild',
+      '4. Roll and read',
+      '5. Ways to write it',
     ]) {
       expect(screen.getByText(activity)).toBeInTheDocument()
     }
-    expect(screen.getByText('Whole Class Activities')).toBeInTheDocument()
-    expect(screen.getByText('Individual Practice')).toBeInTheDocument()
+    expect(screen.getByText('In class')).toBeInTheDocument()
+    expect(screen.getByText('Whole class')).toBeInTheDocument()
+    expect(screen.getByText('On their own')).toBeInTheDocument()
   })
 })

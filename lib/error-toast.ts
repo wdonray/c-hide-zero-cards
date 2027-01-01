@@ -21,14 +21,15 @@ function getHttpStatus(error: unknown): number | undefined {
  * Map an error to the user-facing toast message. Fetch network failures
  * (which throw TypeError) get the connectivity message; Response-like
  * errors map by status code; everything else gets the generic fallback.
+ * There are no 401/403 messages: the app has no login, so an expired
+ * session or a permission error cannot happen. Those statuses fall
+ * through to the generic fallback like any other unlisted status.
  */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof TypeError) return NETWORK_ERROR_MESSAGE
   const status = getHttpStatus(error)
   if (status === undefined) return FALLBACK_MESSAGE
   if (status === 400) return "That didn't work. Please try again."
-  if (status === 401) return 'Your session expired. Please sign in again.'
-  if (status === 403) return "You don't have permission to do that."
   if (status === 404) return "That wasn't found. It may have been moved or deleted."
   if (status === 409) return 'That already exists.'
   if (status === 429) return 'Too many requests. Please wait a moment and try again.'

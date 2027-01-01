@@ -4,7 +4,6 @@ import {
   CARD_PAINT_STYLE,
   CARD_Y_OFFSET,
   DEFAULT_MAX_RANDOM_NUMBER,
-  FIRST_TIME_TOAST_DURATION,
   InstructionalGuideDialogTab,
   LOCAL_STORAGE_KEYS,
   MAX_NUMBER,
@@ -80,10 +79,6 @@ describe('ui constants', () => {
     expect(MOBILE_WIDTH).toBe(768)
   })
 
-  it('gives the first-time toast a 12-second duration', () => {
-    expect(FIRST_TIME_TOAST_DURATION).toBe(12000)
-  })
-
   it('prefixes localStorage keys to avoid collisions', () => {
     for (const key of Object.values(LOCAL_STORAGE_KEYS)) {
       expect(key.startsWith('hzc-')).toBe(true)
@@ -107,6 +102,6 @@ describe('enums', () => {
   it('defines the instructional guide dialog tabs', () => {
     expect(InstructionalGuideDialogTab.QUICK_START).toBe('quick-start')
     expect(InstructionalGuideDialogTab.ACTIVITIES).toBe('activities')
-    expect(InstructionalGuideDialogTab.ASSESSMENT).toBe('assessment')
+    expect(InstructionalGuideDialogTab.TOOLBAR_FEATURES).toBe('toolbar-features')
   })
 })
