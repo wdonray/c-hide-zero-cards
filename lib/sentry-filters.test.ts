@@ -130,6 +130,58 @@ describe('shouldDropSentryEvent', () => {
     ).toBe(false)
   })
 
+  it('drops uncaught network failures in every browser wording (HIDE-ZERO-CARDS-1)', () => {
+    for (const value of ['Failed to fetch', 'Load failed', 'NetworkError when attempting to fetch resource.']) {
+      expect(
+        shouldDropSentryEvent({
+          type: undefined,
+          exception: {
+            values: [
+              {
+                type: 'TypeError',
+                value,
+                stacktrace: { frames: [{ filename: 'app/page.tsx', lineno: 42 }] },
+              },
+            ],
+          },
+        } as ErrorEvent)
+      ).toBe(true)
+    }
+  })
+
+  it('drops the Sentry-rewritten network failure with host suffix (HIDE-ZERO-CARDS-7)', () => {
+    expect(
+      shouldDropSentryEvent({
+        type: undefined,
+        exception: {
+          values: [{ type: 'TypeError', value: 'Failed to fetch (hidezerocards.org)' }],
+        },
+      } as ErrorEvent)
+    ).toBe(true)
+  })
+
+  it('keeps network-failure wording with trailing text (possible app failure)', () => {
+    expect(
+      shouldDropSentryEvent({
+        type: undefined,
+        exception: {
+          values: [{ type: 'TypeError', value: 'Failed to fetch the version manifest' }],
+        },
+      } as ErrorEvent)
+    ).toBe(false)
+  })
+
+  it('keeps the network-failure message under a different error type', () => {
+    expect(
+      shouldDropSentryEvent({
+        type: undefined,
+        exception: {
+          values: [{ type: 'Error', value: 'Failed to fetch' }],
+        },
+      } as ErrorEvent)
+    ).toBe(false)
+  })
+
   it('keeps mixed events where only some values are noise', () => {
     expect(
       shouldDropSentryEvent({
