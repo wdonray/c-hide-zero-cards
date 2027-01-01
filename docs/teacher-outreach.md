@@ -5,7 +5,8 @@ replying to Donray by email with what worked, what confused students,
 and what is missing.
 
 The tool is free for classrooms, with no login, no ads, and no student
-accounts. Feedback goes to Donray directly at
+accounts. Copy in these docs follows `docs/copy-style.md`. Feedback
+goes to Donray directly at
 donrayxwilliams@gmail.com. No feedback form is in the app yet, so email
 is the feedback channel for now.
 
@@ -18,11 +19,11 @@ Ask every tester the same five questions, so replies stay comparable:
 2. What did students understand faster, or do more easily, with the
    cards than without them?
 3. What confused students, or slowed the lesson down?
-4. What is missing for your next place value lesson?
+4. What is missing for your next place-value lesson?
 5. Would you use it again next week? Why or why not?
 
 Also note the exact number or range they used, and whether they used
-Roll, Mix, Hide zeros, or Number Forms. That detail is what turns a
+Roll, Mix, Hide zeros, or Ways to write it. That detail is what turns a
 general opinion into a fixable issue.
 
 ## Path forward
@@ -43,13 +44,13 @@ Do these first, one at a time, so results stay attributable.
   accept developer requests, review about 150 new tools a year, and
   never take payment for a review. Low odds and a long lead, but a
   listing there is where teachers already search.
-- Publish a free one page place value lesson on Teachers Pay
+- Publish a free one-page place-value lesson on Teachers Pay
   Teachers, priced Free, that uses the tool in class. Teachers search
-  TpT for free place value lessons. This needs Donray to open a TpT
+  TpT for free place-value lessons. This needs Donray to open a TpT
   seller account, which is his call.
 - Post a short demo from Donray's own accounts, not in a group: a
-  30 second screen recording showing Roll, Hide zeros, and pulling
-  the 3 out to show 3,000 in 3,743, with a link to
+  30-second screen recording showing Roll, pulling the 3 out to
+  show 3,000 in 3,743, and Hide zeros on 405, with a link to
   https://hidezerocards.org/about and an invitation to email
   donrayxwilliams@gmail.com. No post goes out without Donray
   approving the exact copy, account, and time first.
@@ -86,20 +87,20 @@ Target for the whole plan: 5 teachers tried it in a real lesson, 3
 emailed replies back. Judge every channel by emailed replies and
 repeat classroom use, not by clicks or views.
 
-## How to run a 10 minute test
+## How to run a 10-minute test
 
 Send this with the email, or use it on a call:
 
 1. Open https://hidezerocards.org on the classroom display.
 2. Roll a number in the range you are teaching, or type one in.
-3. Hide the zeros. Ask the class what each digit is worth.
-4. Pull one card out to show its full value, for example pull the 3
-   out to show 3,000 in 3,743.
+3. Pull one card out to show its full value, for example pull the 3
+   out to show 3,000 in 3,743. Ask what each digit is worth.
+4. Type 405 and Hide zeros. Ask why it still reads 405.
 5. Try Mix once, then rebuild the number together.
-6. Open Number Forms if you want word, expanded, or unit form.
+6. Open Ways to write it if you want word, expanded, or unit form.
 
-The built in teacher's guide in the app has the same activities,
-under Quick Start, Activities, and Assessment.
+The built-in teacher's guide in the app has the same activities,
+under Quick start, Controls, and Activities.
 
 ## How feedback is handled
 
@@ -115,7 +116,7 @@ under Quick Start, Activities, and Assessment.
    link back to the log entry. The log records the issue or PR number.
 4. Donray replies to the teacher when the fix ships, or when we decide
    not to change something and why. Closing the loop is the point.
-   A reply with no follow up teaches us nothing the second time.
+   A reply with no follow-up teaches us nothing the second time.
 
 ## What we will not do
 

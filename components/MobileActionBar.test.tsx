@@ -89,35 +89,48 @@ describe('MobileActionBar', () => {
     render(<MobileActionBar />)
     const nav = screen.getByRole('navigation', { name: 'Quick actions' })
     expect(nav).toBeInTheDocument()
-    for (const label of ['Roll', 'Show zeros', 'Mix', 'Reset', 'Clear', 'Forms', 'More']) {
+    for (const label of ['Roll', 'Hide zeros', 'Mix', 'Reset', 'Clear', 'Forms', 'More']) {
       expect(within(nav).getByText(label, { exact: true })).toBeInTheDocument()
     }
   })
 
-  it('labels every action accessibly (icon-only has no hover on touch)', () => {
+  it('accessible names start with the visible label (WCAG 2.5.3)', () => {
     render(<MobileActionBar />)
-    expect(screen.getByRole('button', { name: 'Roll a random number' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Hide zero cards' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Randomize card position' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Reset cards to original position' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Clear input number and reset cards' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Roll, random number' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hide zeros' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mix, scatter the cards' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset, return cards to the fan' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Clear, remove the number' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Forms, ways to write the number' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'More actions' })).toBeInTheDocument()
   })
 
-  it('toggles the zero-cards label with visibility state', () => {
+  it('shows the Zeros shown readout visibly above the bar, with Hide zeros as the coral primary', () => {
+    render(<MobileActionBar />)
+    const readout = screen.getByRole('status')
+    expect(readout).toHaveTextContent('Zeros shown')
+    expect(readout).not.toHaveClass('sr-only')
+    // One coral primary, matching desktop: Hide zeros, not Roll.
+    expect(screen.getByRole('button', { name: 'Hide zeros' })).toHaveClass('bg-[#C14E33]')
+    expect(screen.getByRole('button', { name: 'Roll, random number' })).not.toHaveClass('bg-[#C14E33]')
+  })
+
+  it('offers Show zeros with a Zeros hidden readout while zeros are hidden', () => {
     mockContext({ showZeroCards: false })
     render(<MobileActionBar />)
-    expect(screen.getByRole('button', { name: 'Show zero cards' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Show zeros' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Zeros hidden')
   })
 
   it('disables actions that need a number when the input is empty', () => {
     mockContext({ inputNumber: null })
     render(<MobileActionBar />)
-    expect(screen.getByRole('button', { name: 'Hide zero cards' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Randomize card position' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Reset cards to original position' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Clear input number and reset cards' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Hide zeros' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Mix, scatter the cards' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Reset, return cards to the fan' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Clear, remove the number' })).toBeDisabled()
     // Roll always works.
-    expect(screen.getByRole('button', { name: 'Roll a random number' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Roll, random number' })).toBeEnabled()
   })
 
   it('opens the More sheet with secondary actions and the version link', () => {
@@ -131,6 +144,7 @@ describe('MobileActionBar', () => {
     expect(inSheet.getByText("Teacher's guide")).toBeInTheDocument()
     expect(inSheet.getByText('Theme')).toBeInTheDocument()
     expect(inSheet.getByText('App version')).toBeInTheDocument()
+    expect(inSheet.getByRole('link', { name: 'About, how it works' })).toHaveAttribute('href', '/about')
     expect(inSheet.getByTitle('App version and release history')).toHaveAttribute('href', '/version')
     expect(inSheet.getByTitle('Privacy policy')).toHaveAttribute('href', '/privacy')
     expect(inSheet.getByTitle('Terms of use')).toHaveAttribute('href', '/terms')
@@ -143,11 +157,11 @@ describe('MobileActionBar', () => {
     mockContext({ handleRandomNumber, toggleZeroCards, setShowNumberFormsDialog })
 
     render(<MobileActionBar />)
-    fireEvent.click(screen.getByRole('button', { name: 'Roll a random number' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Roll, random number' }))
     expect(handleRandomNumber).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole('button', { name: 'Hide zero cards' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hide zeros' }))
     expect(toggleZeroCards).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole('button', { name: /Number Forms/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Forms, ways to write the number' }))
     expect(setShowNumberFormsDialog).toHaveBeenCalledWith(true)
   })
 
@@ -157,7 +171,7 @@ describe('MobileActionBar', () => {
     mockContext({ setInputNumber, focusNumberInput })
 
     render(<MobileActionBar />)
-    fireEvent.click(screen.getByRole('button', { name: 'Clear input number and reset cards' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Clear, remove the number' }))
     expect(setInputNumber).toHaveBeenCalledWith(null)
     expect(focusNumberInput).toHaveBeenCalledTimes(1)
   })
@@ -166,37 +180,45 @@ describe('MobileActionBar', () => {
     mockContext({ isDiceRolling: true })
 
     render(<MobileActionBar />)
-    const rollButton = screen.getByRole('button', { name: 'Roll a random number' })
+    const rollButton = screen.getByRole('button', { name: 'Roll, random number' })
     expect(rollButton).toBeDisabled()
     expect(rollButton.querySelector('svg')).toHaveClass('animate-dice-roll')
   })
 
   // Owner decision 2026-10-16 (issue #141): the hide-zeros toggle is a
   // fan-home-only control. Scattered cards always reveal zeros (displacing
-  // reveals), so the toggle would be a visual no-op there and is disabled
-  // with an explanatory title. The preference itself is untouched and
+  // reveals), so the toggle would be a visual no-op there and is disabled.
+  // The reason is visible text in the readout strip, not only a tooltip
+  // (touch has no hover). The preference itself is untouched and
   // auto-restores on Reset.
-  it('disables the hide-zeros toggle while cards are scattered', () => {
+  it('disables the hide-zeros toggle while cards are scattered, with a visible reason', () => {
     const toggleZeroCards = vi.fn()
     mockContext({ cardsMoved: true, toggleZeroCards })
     render(<MobileActionBar />)
 
-    const button = screen.getByRole('button', { name: 'Return cards to the fan to hide zeros' })
+    const button = screen.getByRole('button', { name: 'Hide zeros' })
     expect(button).toBeDisabled()
-    expect(button).toHaveAttribute('title', 'Return cards to the fan to hide zeros')
+    expect(button).toHaveAttribute('aria-describedby', 'zero-toggle-reason')
+    expect(screen.getByText('Reset cards to hide zeros')).toBeVisible()
     // Clicking a disabled button must not toggle.
     fireEvent.click(button)
     expect(toggleZeroCards).not.toHaveBeenCalled()
   })
 
+  it('shows the show-zeros reason while scattered with zeros hidden', () => {
+    mockContext({ cardsMoved: true, showZeroCards: false })
+    render(<MobileActionBar />)
+    expect(screen.getByText('Reset cards to show zeros')).toBeVisible()
+  })
+
   it('keeps the action title when scattered but no number is set', () => {
     mockContext({ cardsMoved: true, inputNumber: null })
     render(<MobileActionBar />)
-    expect(screen.getByRole('button', { name: 'Hide zero cards' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Hide zeros' })).toBeDisabled()
   })
 
   it('keeps the hide-zeros toggle enabled at fan home', () => {
     render(<MobileActionBar />)
-    expect(screen.getByRole('button', { name: 'Hide zero cards' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Hide zeros' })).toBeEnabled()
   })
 })

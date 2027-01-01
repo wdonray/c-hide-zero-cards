@@ -182,21 +182,30 @@ describe('getFanExtent', () => {
 })
 
 describe('getMobileCardMetrics', () => {
-  it('returns the desktop font size for an empty fan', () => {
-    expect(getMobileCardMetrics([], 375)).toEqual({ fontSize: 54 })
+  it('returns the 54px hero size up to 7 digits, at any viewport', () => {
+    expect(getMobileCardMetrics(0, 375)).toEqual({ fontSize: 54 })
+    expect(getMobileCardMetrics(1, 375)).toEqual({ fontSize: 54 })
+    expect(getMobileCardMetrics(4, 375)).toEqual({ fontSize: 54 })
+    expect(getMobileCardMetrics(7, 320)).toEqual({ fontSize: 54 })
+    expect(getMobileCardMetrics(7, 1024)).toEqual({ fontSize: 54 })
   })
 
-  it('always returns 54px on mobile: no shrink-to-fit (owner 2026-10-08)', () => {
-    // Compacting the fan to fit the viewport caused cards to reveal their
-    // real size on drag. Cards render at natural size always. Mobile uses
-    // 54px (smaller than desktop 60px) so the fan does not touch edges.
-    expect(getMobileCardMetrics(['1', '2', '5'], 375)).toEqual({ fontSize: 54 })
-    expect(getMobileCardMetrics(['5'], 375).fontSize).toBe(54)
-    expect(getMobileCardMetrics(['1', '5'], 1024).fontSize).toBe(54)
-    const peeks = ['9,', '9', '9', '9,', '9', '9', '9,', '9', '9', '9']
-    expect(getMobileCardMetrics(peeks, 375).fontSize).toBe(54)
-    expect(getMobileCardMetrics(['3,', '7', '4', '3'], 320).fontSize).toBe(54)
-    expect(getMobileCardMetrics(['3,', '7', '4', '3'], 208).fontSize).toBe(54)
+  it('steps down by digit count at 8+ digits so the fan fits 390px', () => {
+    // The widest card is the fan extent: at 54px a billion card is roughly
+    // 650px wide and clipped. The stepped sizes fit with margin to spare.
+    expect(getMobileCardMetrics(8, 390)).toEqual({ fontSize: 40 })
+    expect(getMobileCardMetrics(9, 390)).toEqual({ fontSize: 36 })
+    expect(getMobileCardMetrics(10, 390)).toEqual({ fontSize: 31 })
+    expect(getMobileCardMetrics(10, 375)).toEqual({ fontSize: 30 })
+  })
+
+  it('never grows past the hero size on wide viewports', () => {
+    expect(getMobileCardMetrics(10, 2000)).toEqual({ fontSize: 54 })
+  })
+
+  it('never shrinks below the readable floor on very narrow viewports', () => {
+    expect(getMobileCardMetrics(10, 208)).toEqual({ fontSize: 20 })
+    expect(getMobileCardMetrics(10, 0)).toEqual({ fontSize: 20 })
   })
 })
 

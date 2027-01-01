@@ -3,14 +3,14 @@ import Link from 'next/link'
 import EnablePageScroll from '@/components/EnablePageScroll'
 
 export const metadata: Metadata = {
-  title: 'Terms of Use | Hide Zero Cards',
+  title: 'Terms of use | Hide Zero Cards',
   description: 'The terms governing your use of Hide Zero Cards.',
   alternates: {
     canonical: '/terms',
   },
 }
 
-const EFFECTIVE_DATE = 'October 10, 2026'
+const EFFECTIVE_DATE = 'January 1, 2027'
 const CONTACT_EMAIL = 'donrayxwilliams@gmail.com'
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -38,22 +38,24 @@ export default function TermsOfUsePage() {
           className="text-3xl font-bold tracking-tight text-[#2B2118] dark:text-[#FFF6EC]"
           style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
         >
-          Terms of Use
+          Terms of use
         </h1>
         <p className="text-[#6B5D4F] dark:text-[#C9BBA8]">Effective date: {EFFECTIVE_DATE}</p>
       </div>
 
       <div className="space-y-3 text-[#6B5D4F] dark:text-[#C9BBA8] leading-relaxed">
         <p>
-          These terms govern your use of Hide Zero Cards (&ldquo;this site&rdquo;), a free place-value card game run by
+          These terms govern your use of Hide Zero Cards (&ldquo;this site&rdquo;), a free place-value tool run by
           Donray Williams. By using the site, you agree to these terms. If you do not agree, please do not use the site.
         </p>
       </div>
 
       <Section id="service" title="The service">
         <p>
-          Hide Zero Cards is a free, browser-based card game for exploring place value. There are no accounts, no
-          subscriptions, and no fees. Features may change or be removed at any time without notice.
+          Hide Zero Cards is a free tool in your browser for exploring place value. There are no accounts, no
+          subscriptions, and no fees for using it. The optional &ldquo;Buy me a coffee&rdquo; link in the footer is a
+          voluntary tip handled on that company&apos;s website, not a payment for this site. Features may change or be
+          removed at any time without notice.
         </p>
       </Section>
 
@@ -69,7 +71,7 @@ export default function TermsOfUsePage() {
 
       <Section id="intellectual-property" title="Intellectual property">
         <p>
-          The game, its design, text, graphics, and code are the property of Donray Williams and are protected by
+          The tool, its design, text, graphics, and code are the property of Donray Williams and are protected by
           applicable intellectual property laws. You may use the site for personal, non-commercial purposes. You may not
           copy, redistribute, or create derivative works from the site&apos;s content or code without permission, except
           as allowed by law.
@@ -79,11 +81,8 @@ export default function TermsOfUsePage() {
       <Section id="privacy" title="Privacy">
         <p>
           Your use of the site is also governed by the{' '}
-          <Link
-            href="/privacy"
-            className="underline text-[#C14E33] hover:text-[#8F3520] dark:text-[#FFB09A] dark:hover:text-[#FFD0C0]"
-          >
-            Privacy Policy
+          <Link href="/privacy" className="underline coral-text hover:text-[#8F3520] dark:hover:text-[#FFD0C0]">
+            privacy policy
           </Link>
           , which explains what information is collected and how it is used.
         </p>
@@ -93,8 +92,8 @@ export default function TermsOfUsePage() {
         <p>
           The site is provided &ldquo;as is&rdquo; and &ldquo;as available,&rdquo; without warranties of any kind,
           whether express or implied, including warranties of merchantability, fitness for a particular purpose, or
-          non-infringement. The site is a casual game, not an educational curriculum, and no particular learning outcome
-          is promised.
+          non-infringement. The site is a teaching tool, not a curriculum, and no particular learning outcome is
+          promised.
         </p>
       </Section>
 
@@ -125,7 +124,7 @@ export default function TermsOfUsePage() {
           Questions about these terms can be sent to{' '}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="underline text-[#C14E33] hover:text-[#8F3520] dark:text-[#FFB09A] dark:hover:text-[#FFD0C0]"
+            className="underline coral-text hover:text-[#8F3520] dark:hover:text-[#FFD0C0]"
           >
             {CONTACT_EMAIL}
           </a>

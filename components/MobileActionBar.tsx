@@ -8,31 +8,39 @@ import { useHeaderContext } from '@/lib/useHeaderContext'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { MobileMoreMenu } from './MobileMoreMenu'
 import { ZeroStateIndicator } from './ZeroStateIndicator'
-import { MOBILE_ACTION_BAR_ID } from '@/lib/scatterArea'
+import { MOBILE_ACTION_BAR_ID, MOBILE_ZERO_STATE_ID } from '@/lib/scatterArea'
 import { cn } from '@/lib/utils'
 
 function BarButton({
   label,
-  title,
+  accessibleName,
   onClick,
   disabled,
   primary,
   ghost,
+  describedBy,
   children,
 }: {
   label: string
-  title: string
+  /**
+   * Accessible name. It always starts with the visible label (WCAG 2.5.3
+   * Label in Name), so voice control users can say what they see:
+   * "Mix, scatter the cards".
+   */
+  accessibleName: string
   onClick?: () => void
   disabled?: boolean
   primary?: boolean
   ghost?: boolean
+  describedBy?: string
   children: ReactNode
 }) {
   return (
     <button
       type="button"
-      title={title}
-      aria-label={title}
+      title={accessibleName}
+      aria-label={accessibleName}
+      aria-describedby={describedBy}
       onClick={onClick}
       disabled={disabled}
       className={cn(
@@ -50,7 +58,11 @@ function BarButton({
       }
     >
       {children}
-      <span className="text-[11px] font-semibold leading-tight text-center">{label}</span>
+      <span
+        className={`text-center leading-tight font-semibold ${label.includes(' ') ? 'text-[10px]' : 'text-[11px] whitespace-nowrap'}`}
+      >
+        {label}
+      </span>
     </button>
   )
 }
@@ -62,7 +74,8 @@ const ICON_CLASS = 'h-5 w-5'
  * icon + text labels (icon-only buttons have no hover tooltips on touch, so
  * labels carry the meaning). Carries the same actions as the desktop
  * toolbar, which is unmounted on mobile to keep a single instance of each
- * control in the DOM.
+ * control in the DOM. Hide zeros is the one coral primary action, matching
+ * desktop; Roll is secondary on both.
  */
 export function MobileActionBar() {
   const isMobile = useIsMobile()
@@ -101,9 +114,32 @@ export function MobileActionBar() {
     focusNumberInput()
   }
 
+  // The toggle label names the next action; the readout strip above the bar
+  // names the current state. While cards are moved the toggle is disabled,
+  // and the reason sits in that same reserved strip, visible on touch
+  // devices where a tooltip would never show.
+  const zeroActionLabel = showZeroCards ? 'Hide zeros' : 'Show zeros'
+  const zeroDisabledReason = cardsMoved && inputNumber ? `Reset cards to ${showZeroCards ? 'hide' : 'show'} zeros` : ''
+
   return (
     <>
-      <ZeroStateIndicator className="sr-only" />
+      {/* Reserved one-line strip: fixed height and fixed-width slots, so
+          the disabled reason appearing never shifts the fan or the bar.
+          The scatter area measures from this strip's top edge, so mixed
+          cards never cover it. */}
+      <div
+        id={MOBILE_ZERO_STATE_ID}
+        className="flex h-7 w-full shrink-0 items-center justify-center gap-2 bg-[#FFF6EC] px-3 dark:bg-[#1a1512]"
+        style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
+      >
+        <ZeroStateIndicator className="w-[92px] shrink-0 text-right text-[12px]" />
+        <span
+          id="zero-toggle-reason"
+          className="w-[196px] shrink-0 text-left text-[12px] leading-5 font-semibold whitespace-nowrap text-[#6B5D4F] dark:text-[#C9BBA8]"
+        >
+          {zeroDisabledReason}
+        </span>
+      </div>
       <nav
         id={MOBILE_ACTION_BAR_ID}
         aria-label="Quick actions"
@@ -112,27 +148,22 @@ export function MobileActionBar() {
         <div className="grid grid-cols-7 gap-0.5 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.375rem)]">
           <BarButton
             label="Roll"
-            title="Roll a random number"
+            accessibleName="Roll, random number"
             onClick={handleRandomNumber}
             disabled={isDiceRolling}
-            primary
           >
-            <DiceSix className={cn(ICON_CLASS, isDiceRolling && 'animate-dice-roll')} aria-hidden="true" />
+            <DiceSix weight="fill" className={cn('h-6 w-6', isDiceRolling && 'animate-dice-roll')} aria-hidden="true" />
           </BarButton>
           {/* Fan-home-only control (owner decision 2026-10-16, issue #141):
               disabled while cards are scattered, when the toggle would be a
-              visual no-op. */}
+              visual no-op. Coral primary, matching desktop. */}
           <BarButton
-            label={showZeroCards ? 'Show zeros' : 'Hide zeros'}
-            title={
-              cardsMoved && inputNumber
-                ? 'Return cards to the fan to hide zeros'
-                : showZeroCards
-                  ? 'Hide zero cards'
-                  : 'Show zero cards'
-            }
+            label={zeroActionLabel}
+            accessibleName={zeroActionLabel}
             onClick={toggleZeroCards}
             disabled={!inputNumber || cardsMoved}
+            describedBy={zeroDisabledReason ? 'zero-toggle-reason' : undefined}
+            primary
           >
             {showZeroCards ? (
               <EyeSlash className={ICON_CLASS} aria-hidden="true" />
@@ -142,7 +173,7 @@ export function MobileActionBar() {
           </BarButton>
           <BarButton
             label="Mix"
-            title="Randomize card position"
+            accessibleName="Mix, scatter the cards"
             onClick={handleRandomizeCardPosition}
             disabled={!inputNumber}
           >
@@ -150,7 +181,7 @@ export function MobileActionBar() {
           </BarButton>
           <BarButton
             label="Reset"
-            title="Reset cards to original position"
+            accessibleName="Reset, return cards to the fan"
             onClick={handleResetCardPosition}
             disabled={!inputNumber || !cardsMoved}
           >
@@ -158,7 +189,7 @@ export function MobileActionBar() {
           </BarButton>
           <BarButton
             label="Clear"
-            title="Clear input number and reset cards"
+            accessibleName="Clear, remove the number"
             onClick={handleClearInput}
             disabled={!inputNumber}
             ghost
@@ -167,18 +198,14 @@ export function MobileActionBar() {
           </BarButton>
           <BarButton
             label="Forms"
-            title={
-              inputNumber
-                ? `Number Forms & Representations for ${inputNumber?.toLocaleString()}`
-                : 'Number Forms & Representations'
-            }
+            accessibleName="Forms, ways to write the number"
             onClick={() => setShowNumberFormsDialog(true)}
             disabled={!inputNumber}
           >
             <Layers className={ICON_CLASS} aria-hidden="true" />
           </BarButton>
           <MobileMoreMenu
-            triggerClassName="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-muted-foreground transition-colors hover:text-foreground"
+            triggerClassName="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[#6B5D4F] transition-colors hover:text-[#2B2118] dark:text-[#C9BBA8] dark:hover:text-[#FFF6EC]"
             iconClassName={ICON_CLASS}
           />
         </div>

@@ -18,7 +18,7 @@ test.describe('/analytics page', () => {
     await page.goto('/analytics')
 
     // CI has no ANALYTICS_* env vars, so the page shows the empty state.
-    await expect(page.getByText("Analytics isn't configured on this build yet.")).toBeVisible()
+    await expect(page.getByText(/Counts are not turned on/)).toBeVisible()
   })
 
   test('footer links to the analytics page', async ({ page }) => {

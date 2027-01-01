@@ -29,13 +29,13 @@ test.describe('accessibility', () => {
         if (viewport.name === 'mobile') {
           await page.getByRole('button', { name: 'More actions' }).click()
           const sheet = page.getByRole('dialog', { name: 'More actions' })
-          await sheet.getByTitle('Toggle light/dark mode', { exact: true }).click()
+          await sheet.getByTitle('Theme, switch light or dark', { exact: true }).click()
           await expect(page.locator('html')).toHaveClass(/dark/)
           // Close the sheet so the scan sees the normal page, not a modal.
           await page.keyboard.press('Escape')
           await expect(sheet).toBeHidden()
         } else {
-          await page.getByTitle('Toggle light/dark mode', { exact: true }).click()
+          await page.getByTitle('Theme, switch light or dark', { exact: true }).click()
           await expect(page.locator('html')).toHaveClass(/dark/)
         }
       }

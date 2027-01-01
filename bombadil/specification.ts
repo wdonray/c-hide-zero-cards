@@ -15,7 +15,10 @@
 //
 // There is no first-visit dialog to seed around: the welcome dialog was
 // removed, and the `hzc-has-seen-welcome-dialog` localStorage key the e2e
-// suite still seeds is legacy. The tool is reachable from first paint.
+// suite still seeds is legacy. The tool is reachable from first paint,
+// seeded with 2,609. Clearing the input shows the workspace prompt
+// ("Type a number or tap Roll") and no cards; an out-of-range entry is
+// rejected, so the input always shows the number the cards sum to.
 import { always, eventually } from '@antithesishq/bombadil'
 import { actions, extract, weighted } from '@antithesishq/bombadil/browser'
 import {
@@ -173,3 +176,43 @@ const fanStatus = extract((state) => {
   return 'ok'
 })
 export const fanMatchesInput = always(() => fanStatus.current === 'ok')
+
+// Zero toggle labeling invariant (design audit): the button label names
+// the next action and the separate status readout names the current state,
+// on both breakpoints. "Hide zeros" pairs with "Zeros shown"; "Show
+// zeros" pairs with "Zeros hidden". The readout is always visible, never
+// sr-only. Mobile accessible names start with the visible label (for
+// example "Mix, scatter the cards"), and the random range options are
+// radios labeled "Up to X" with exactly one checked; the filtered click
+// actions above need no changes for those renames, since no excluded
+// label was renamed.
+const zeroToggleStatus = extract((state) => {
+  const { document } = state
+  if (state.window.location.pathname !== '/') return 'ok'
+  const readout = Array.from(document.querySelectorAll('[role="status"]'))
+    .map((el) => el.textContent?.trim())
+    .find((text) => text === 'Zeros shown' || text === 'Zeros hidden')
+  if (!readout) return 'ok' // mid-navigation / layout switch
+  const toggle = Array.from(document.querySelectorAll('button')).find((button) =>
+    /Hide zeros|Show zeros/.test(button.textContent ?? '')
+  )
+  if (!toggle) return 'ok' // toolbar/action bar remounting on resize
+  // Desktop stacks both labels in one grid cell for constant width; the
+  // visible one is the span without the invisible class. Mobile renders a
+  // single label span.
+  const label =
+    Array.from(toggle.querySelectorAll('span'))
+      .find(
+        (span) =>
+          !span.classList.contains('invisible') && ['Hide zeros', 'Show zeros'].includes(span.textContent?.trim() ?? '')
+      )
+      ?.textContent?.trim() ?? toggle.textContent?.trim()
+  if (label === 'Hide zeros' && readout !== 'Zeros shown') {
+    return `toggle offers "Hide zeros" but readout says "${readout}"`
+  }
+  if (label === 'Show zeros' && readout !== 'Zeros hidden') {
+    return `toggle offers "Show zeros" but readout says "${readout}"`
+  }
+  return 'ok'
+})
+export const zeroToggleLabelMatchesReadout = always(() => zeroToggleStatus.current === 'ok')

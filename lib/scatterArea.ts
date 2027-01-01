@@ -19,17 +19,24 @@ export interface ScatterArea {
 export const APP_HEADER_ID = 'app-header'
 export const APP_TOOLBAR_ID = 'app-toolbar'
 export const NUMBER_INPUT_ID = 'number-input'
+/** Wrapper around the number input plus its reserved hint line. */
+export const NUMBER_INPUT_WRAP_ID = 'number-input-wrap'
 export const APP_FOOTER_ID = 'app-footer'
 export const MOBILE_ACTION_BAR_ID = 'mobile-action-bar'
+/** Reserved zero-state readout strip directly above the mobile action bar. */
+export const MOBILE_ZERO_STATE_ID = 'mobile-zero-state'
 
 /**
  * Measure the scatter region from the visible chrome. The header side takes
  * the lowest visible bottom of the app header, toolbar, and number input
  * (the toolbar unmounts on mobile; a collapsed header measures zero height
  * and drops out); the footer side takes the highest visible top of the
- * footer (desktop; display:none on mobile) and the mobile action bar
- * (unmounted on desktop). Returns null when the region cannot be measured
- * (SSR, or no visible chrome).
+ * footer (desktop; display:none on mobile), the mobile zero-state strip,
+ * and the mobile action bar (both unmounted on desktop). The number input
+ * wrapper counts on the top side so scattered cards never cover the input's
+ * hint line on mobile. The result is inset by 12px on every side so a
+ * scattered card never touches a screen edge or the chrome. Returns null
+ * when the region cannot be measured (SSR, or no visible chrome).
  */
 export function measureScatterArea(): ScatterArea | null {
   if (typeof document === 'undefined' || typeof window === 'undefined') return null
@@ -39,17 +46,21 @@ export function measureScatterArea(): ScatterArea | null {
     const rect = el.getBoundingClientRect()
     return rect.width > 0 && rect.height > 0 ? rect : null
   }
-  const topRects = [rectOf(APP_HEADER_ID), rectOf(APP_TOOLBAR_ID), rectOf(NUMBER_INPUT_ID)].filter(
-    (rect): rect is DOMRect => rect !== null
-  )
-  const bottomRects = [rectOf(APP_FOOTER_ID), rectOf(MOBILE_ACTION_BAR_ID)].filter(
+  const topRects = [
+    rectOf(APP_HEADER_ID),
+    rectOf(APP_TOOLBAR_ID),
+    rectOf(NUMBER_INPUT_ID),
+    rectOf(NUMBER_INPUT_WRAP_ID),
+  ].filter((rect): rect is DOMRect => rect !== null)
+  const bottomRects = [rectOf(APP_FOOTER_ID), rectOf(MOBILE_ZERO_STATE_ID), rectOf(MOBILE_ACTION_BAR_ID)].filter(
     (rect): rect is DOMRect => rect !== null
   )
   if (topRects.length === 0 || bottomRects.length === 0) return null
-  const y = Math.max(...topRects.map((rect) => rect.bottom))
-  const bottom = Math.min(...bottomRects.map((rect) => rect.top))
-  const height = bottom - y
-  const width = window.innerWidth
+  const top = Math.max(...topRects.map((rect) => rect.bottom))
+  const bottom = Math.min(window.innerHeight, ...bottomRects.map((rect) => rect.top))
+  const INSET_PX = 12
+  const height = bottom - top - INSET_PX * 2
+  const width = window.innerWidth - INSET_PX * 2
   if (height <= 0 || width <= 0) return null
-  return { x: 0, y, width, height }
+  return { x: INSET_PX, y: top + INSET_PX, width, height }
 }

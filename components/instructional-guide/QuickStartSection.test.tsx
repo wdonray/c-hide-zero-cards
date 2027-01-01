@@ -3,15 +3,13 @@ import { render, screen } from '@testing-library/react'
 import { QuickStartSection } from './QuickStartSection'
 
 describe('QuickStartSection', () => {
-  it('renders the quick-start steps and color guide', () => {
+  it('renders the quick-start steps with Roll and Hide zeros, plus the color guide', () => {
     render(<QuickStartSection />)
-    expect(screen.getByText('Quick Start (2 minutes)')).toBeInTheDocument()
-    expect(screen.getByText('What is Hide Zero Cards?')).toBeInTheDocument()
-    expect(screen.getByText('Understanding Card Colors')).toBeInTheDocument()
-    expect(screen.getByText('Enter a number')).toBeInTheDocument()
-    expect(screen.getByText('Watch cards appear')).toBeInTheDocument()
-    expect(screen.getByText('Drag cards')).toBeInTheDocument()
-    for (const period of ['Ones Period', 'Thousands Period', 'Millions Period', 'Billions Period']) {
+    expect(screen.getByText('Quick start (2 minutes)')).toBeInTheDocument()
+    expect(screen.getByText('Roll')).toBeInTheDocument()
+    expect(screen.getByText('Hide zeros.')).toBeInTheDocument()
+    expect(screen.getByText('Card colors')).toBeInTheDocument()
+    for (const period of ['Ones period', 'Thousands period', 'Millions period', 'Billions period']) {
       expect(screen.getByText(period)).toBeInTheDocument()
     }
   })

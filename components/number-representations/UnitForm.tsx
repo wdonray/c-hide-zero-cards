@@ -39,7 +39,7 @@ export function UnitForm({ number, className }: UnitFormProps) {
   }
 
   const units = getUnits(number)
-  const unitForm = units.map((unit) => unit.text).join(' , ')
+  const unitForm = units.map((unit) => unit.text).join(', ')
 
   return (
     <Card

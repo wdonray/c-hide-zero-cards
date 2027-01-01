@@ -50,12 +50,6 @@ async function gotoReady(page: Page, url: string) {
   })
 }
 
-async function seedToastOnly(page: Page) {
-  await page.addInitScript(() => {
-    localStorage.setItem('hzc-has-seen-first-time-toast', 'true')
-  })
-}
-
 async function openMoreSheet(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: 'More actions' }).click()
   const sheet = page.getByRole('dialog', { name: 'More actions' })
@@ -65,8 +59,8 @@ async function openMoreSheet(page: Page): Promise<Locator> {
 
 async function openNumberForms(page: Page): Promise<Locator> {
   await page.getByPlaceholder('Type a number').fill('1234')
-  await page.getByTitle(/Number Forms/, { exact: false }).click()
-  const dialog = page.getByRole('dialog', { name: /Number Forms/ })
+  await page.getByTitle(/ways to write/i).click()
+  const dialog = page.getByRole('dialog', { name: /Ways to write it/ })
   await expect(dialog).toBeVisible()
   return dialog
 }
@@ -97,8 +91,8 @@ test.describe('close buttons on mobile', () => {
 
   test("Teacher's Guide dialog: X is centered and closes the dialog", async ({ page }) => {
     const sheet = await openMoreSheet(page)
-    await sheet.getByTitle('Instructional Teachers Guide for Hide Zero Cards').click()
-    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards - Teacher's Guide" })
+    await sheet.getByRole('button', { name: "Teacher's guide" }).click()
+    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards: Teacher's guide" })
     await expect(dialog).toBeVisible()
     await expectXCentered(dialog)
     await expectClosesDialog(page, dialog)
@@ -122,8 +116,8 @@ test.describe('close buttons on desktop', () => {
   })
 
   test("Teacher's Guide dialog: X is centered and closes the dialog", async ({ page }) => {
-    await page.getByRole('button', { name: 'Guide' }).click()
-    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards - Teacher's Guide" })
+    await page.getByRole('button', { name: "Teacher's guide" }).click()
+    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards: Teacher's guide" })
     await expect(dialog).toBeVisible()
     await expectXCentered(dialog)
     await expectClosesDialog(page, dialog)

@@ -7,7 +7,7 @@ import { reportError } from '@/lib/report-error'
 
 export const metadata: Metadata = {
   title: 'Version | Hide Zero Cards',
-  description: 'Every release of Hide Zero Cards, most recent first.',
+  description: 'What changed in each release of Hide Zero Cards, newest first, in plain words.',
 }
 
 async function getRecentReleases(): Promise<Release[]> {

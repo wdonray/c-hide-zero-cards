@@ -18,21 +18,19 @@ import { useIsMobile } from '@/lib/useIsMobile'
 import { QuickStartSection } from './instructional-guide/QuickStartSection'
 import { ToolbarFeaturesSection } from './instructional-guide/ToolbarFeaturesSection'
 import { ActivitiesSection } from './instructional-guide/ActivitiesSection'
-import { AssessmentSection } from './instructional-guide/AssessmentSection'
 
 export function InstructionalGuideDialog() {
   const isMobile = useIsMobile()
 
   // Mobile (<768px) shows every section as a stacked, vertically-scrolling
-  // block — no tab row, no horizontal scrolling. Each section component
-  // already renders its own descriptive heading ("Quick Start (2 minutes)",
-  // ...), so no outer heading is rendered; the region keeps an accessible
-  // label via aria-label. Desktop keeps the tabbed layout exactly as before.
+  // block: no tab row, no horizontal scrolling. Each section component
+  // already renders its own heading ("Quick start (2 minutes)", ...), so no
+  // outer heading is rendered; the region keeps an accessible label via
+  // aria-label. Desktop keeps the tabbed layout.
   const mobileSections = [
-    { title: 'Quick Start', content: <QuickStartSection /> },
-    { title: 'Toolbar Features', content: <ToolbarFeaturesSection /> },
+    { title: 'Quick start', content: <QuickStartSection /> },
+    { title: 'Controls', content: <ToolbarFeaturesSection /> },
     { title: 'Activities', content: <ActivitiesSection /> },
-    { title: 'Assessment', content: <AssessmentSection /> },
   ]
 
   return (
@@ -42,7 +40,8 @@ export function InstructionalGuideDialog() {
           type="button"
           className="cursor-pointer inline-flex h-11 items-center gap-2 rounded-full px-4 text-[16px] font-semibold text-[#2B2118] dark:text-[#FFF6EC] transition-colors hover:bg-[#FFF6EC] dark:hover:bg-[#3a2f26] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
-          title="Instructional Teachers Guide for Hide Zero Cards"
+          title="Teacher's guide"
+          aria-label="Teacher's guide"
         >
           <Question className="h-5 w-5 text-[#C14E33] dark:text-[#FF8A6B]" />
           <span className="hidden md:inline">Guide</span>
@@ -57,13 +56,11 @@ export function InstructionalGuideDialog() {
             className="text-xl md:text-2xl pr-8 text-[#2B2118] dark:text-[#FFF6EC]"
             style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
           >
-            Hide Zero Cards - Teacher&apos;s Guide
+            Hide Zero Cards: Teacher&apos;s guide
           </DialogTitle>
           <div className="h-0.5 rounded-full bg-[#2B2118]/10 dark:bg-[#FFF6EC]/10" />
           <DialogDescription className="text-[#6B5D4F] dark:text-[#C9BBA8]">
-            Transform how your students understand{' '}
-            <strong className="text-[#2B2118] dark:text-[#FFF6EC]">place values</strong> with this interactive, hands-on
-            learning tool
+            Place-value cards for the whole class.
           </DialogDescription>
         </DialogHeader>
 
@@ -84,14 +81,14 @@ export function InstructionalGuideDialog() {
                   className={`${COARSE_POINTER_TOUCH_TARGET} max-md:flex-none rounded-full text-[#6B5D4F] dark:text-[#C9BBA8] font-semibold data-[state=active]:bg-[#2B2118] dark:data-[state=active]:bg-[#FFF6EC] data-[state=active]:text-white dark:data-[state=active]:text-[#2B2118] data-[state=active]:shadow-none`}
                   style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
                 >
-                  Quick Start
+                  Quick start
                 </TabsTrigger>
                 <TabsTrigger
                   value={InstructionalGuideDialogTab.TOOLBAR_FEATURES}
                   className={`${COARSE_POINTER_TOUCH_TARGET} max-md:flex-none rounded-full text-[#6B5D4F] dark:text-[#C9BBA8] font-semibold data-[state=active]:bg-[#2B2118] dark:data-[state=active]:bg-[#FFF6EC] data-[state=active]:text-white dark:data-[state=active]:text-[#2B2118] data-[state=active]:shadow-none`}
                   style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
                 >
-                  Toolbar Features
+                  Controls
                 </TabsTrigger>
                 <TabsTrigger
                   value={InstructionalGuideDialogTab.ACTIVITIES}
@@ -99,13 +96,6 @@ export function InstructionalGuideDialog() {
                   style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
                 >
                   Activities
-                </TabsTrigger>
-                <TabsTrigger
-                  value={InstructionalGuideDialogTab.ASSESSMENT}
-                  className={`${COARSE_POINTER_TOUCH_TARGET} max-md:flex-none rounded-full text-[#6B5D4F] dark:text-[#C9BBA8] font-semibold data-[state=active]:bg-[#2B2118] dark:data-[state=active]:bg-[#FFF6EC] data-[state=active]:text-white dark:data-[state=active]:text-[#2B2118] data-[state=active]:shadow-none`}
-                  style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
-                >
-                  Assessment
                 </TabsTrigger>
               </TabsList>
               <div className="h-0.5 w-full rounded-full bg-[#2B2118]/10 dark:bg-[#FFF6EC]/10" />
@@ -118,9 +108,6 @@ export function InstructionalGuideDialog() {
                 </TabsContent>
                 <TabsContent value={InstructionalGuideDialogTab.ACTIVITIES} className="mt-0">
                   <ActivitiesSection />
-                </TabsContent>
-                <TabsContent value={InstructionalGuideDialogTab.ASSESSMENT} className="mt-0">
-                  <AssessmentSection />
                 </TabsContent>
               </div>
             </div>
@@ -135,7 +122,7 @@ export function InstructionalGuideDialog() {
                 boxShadow: '0 4px 0 #8F3520',
               }}
             >
-              Let&apos;s Start Teaching!
+              Start teaching
             </button>
           </DialogClose>
         </DialogFooter>

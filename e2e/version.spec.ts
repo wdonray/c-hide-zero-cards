@@ -39,9 +39,9 @@ test.describe('/version page', () => {
     await page.goto('/version')
 
     await expect(page.getByRole('heading', { name: 'Version' })).toBeVisible()
-    await expect(page.getByText('This build', { exact: true }).first()).toBeVisible()
+    await expect(page.getByText('You are using version', { exact: true })).toBeVisible()
     await expect(page.getByText(`v${version}`, { exact: true }).first()).toBeVisible()
-    await expect(page.getByText(/Live · updated/)).toBeVisible()
+    await expect(page.getByText(/Up to date\. Checked/)).toBeVisible()
   })
 
   test('lists recent releases with the newest marked Latest', async ({ page }) => {
@@ -65,8 +65,7 @@ test.describe('/version page', () => {
     )
     await page.goto('/version')
 
-    // Header label plus the badge on the matching release card.
-    await expect(page.getByText('This build', { exact: true })).toHaveCount(2)
+    await expect(page.getByText('Your version', { exact: true })).toHaveCount(1)
   })
 
   test('shows offline in the live indicator when GitHub is unreachable', async ({ page }) => {
@@ -76,7 +75,7 @@ test.describe('/version page', () => {
     )
     await page.goto('/version')
 
-    await expect(page.getByText('Offline · showing last known releases')).toBeVisible()
+    await expect(page.getByText(/We could not check for updates/)).toBeVisible()
   })
 
   test('is reachable from the footer version link', async ({ page }) => {
@@ -85,7 +84,7 @@ test.describe('/version page', () => {
       (route) => route.fulfill(mockReleases([]))
     )
     await page.goto('/')
-    await page.getByRole('link', { name: 'Versions' }).click()
+    await page.getByRole('link', { name: 'Version' }).click()
     await expect(page).toHaveURL('/version')
     await expect(page.getByRole('heading', { name: 'Version' })).toBeVisible()
   })

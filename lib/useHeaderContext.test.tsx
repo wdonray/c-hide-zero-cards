@@ -49,7 +49,8 @@ describe('useHeaderContext', () => {
   it('starts with the default state', () => {
     const { ctx } = setup()
     expect(ctx.isHeaderCollapsed).toBe(false)
-    expect(ctx.inputNumber).toBeNull()
+    // First load seeds 2,609 so the fan (and its tens zero) is present.
+    expect(ctx.inputNumber).toBe(2609)
     expect(ctx.randomNumberRange).toEqual([1, DEFAULT_MAX_RANDOM_NUMBER])
     expect(ctx.randomNumberType).toBe(RANDOM_NUMBER_TYPE.BASIC)
     expect(ctx.showRandomRange).toBe(false)
@@ -75,17 +76,54 @@ describe('useHeaderContext', () => {
     expect(t.ctx.isHeaderCollapsed).toBe(false)
   })
 
+  it('typing a new number resets moved state so Hide zeros re-enables', () => {
+    const t = setup()
+    act(() => t.ctx.handleRandomizeCardPosition())
+    expect(t.ctx.cardsMoved).toBe(true)
+
+    act(() => t.ctx.setInputNumber(1234))
+    expect(t.ctx.inputNumber).toBe(1234)
+    expect(t.ctx.cardsMoved).toBe(false)
+    expect(t.ctx.randomizeTrigger).toBe(0)
+    expect(t.ctx.resetTrigger).toBe(1)
+  })
+
   it('sets the input number and resets triggers when cleared to null', () => {
     const t = setup()
     act(() => t.ctx.handleRandomizeCardPosition())
-    act(() => t.ctx.setInputNumber(1234))
-    expect(t.ctx.inputNumber).toBe(1234)
-    expect(t.ctx.randomizeTrigger).toBe(1)
-
     act(() => t.ctx.setInputNumber(null))
     expect(t.ctx.inputNumber).toBeNull()
     expect(t.ctx.resetTrigger).toBe(0)
     expect(t.ctx.randomizeTrigger).toBe(0)
+    expect(t.ctx.cardsMoved).toBe(false)
+  })
+
+  it('rolling a new number resets moved state so Hide zeros re-enables', () => {
+    const t = setup()
+    act(() => t.ctx.handleRandomizeCardPosition())
+    expect(t.ctx.cardsMoved).toBe(true)
+
+    act(() => t.ctx.handleRandomNumber())
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(t.ctx.inputNumber).not.toBeNull()
+    expect(t.ctx.cardsMoved).toBe(false)
+    expect(t.ctx.randomizeTrigger).toBe(0)
+  })
+
+  it('rolling the same number again still re-seats scattered cards', () => {
+    const t = setup()
+    // Seed is 2,609; force the roll to land on it again.
+    act(() => t.ctx.handleRandomNumberRange([2609, 2609]))
+    act(() => t.ctx.handleRandomizeCardPosition())
+    expect(t.ctx.cardsMoved).toBe(true)
+
+    act(() => t.ctx.handleRandomNumber())
+    act(() => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(t.ctx.inputNumber).toBe(2609)
     expect(t.ctx.cardsMoved).toBe(false)
   })
 
@@ -161,7 +199,7 @@ describe('useHeaderContext', () => {
       }
     })
     act(() => t.ctx.handleRandomizeCardPosition())
-    expect(t.ctx.scatterArea).toEqual({ x: 0, y: 104, width: 1024, height: 596 })
+    expect(t.ctx.scatterArea).toEqual({ x: 12, y: 116, width: 1000, height: 572 })
     expect(t.ctx.randomizeTrigger).toBe(1)
   })
 

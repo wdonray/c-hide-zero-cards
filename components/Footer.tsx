@@ -5,6 +5,11 @@ import { VERSION } from '@/lib/version'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
+// Every footer item shares one style: 14px, normal weight, same color.
+// Nothing, including the coffee link, is bigger or bolder than the rest.
+const footerItemClass =
+  'text-sm font-normal text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]'
+
 export function Footer() {
   return (
     <footer
@@ -13,15 +18,13 @@ export function Footer() {
       style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
     >
       <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-1 px-4 py-3">
-        <p className="text-[14px] font-medium text-[#6B5D4F] dark:text-[#C9BBA8] max-md:hidden">
-          Free for classrooms. No login, no ads.
-        </p>
+        <p className={`${footerItemClass} max-md:hidden`}>Free for classrooms. No login, no ads.</p>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <a
             href="https://www.donray.dev/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]"
+            className={footerItemClass}
             title="Donray Williams - Personal Website"
           >
             donray.dev
@@ -30,47 +33,31 @@ export function Footer() {
             href="https://www.linkedin.com/in/donrayxwilliams/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]"
+            className={footerItemClass}
             title="Donray Williams - LinkedIn"
           >
             LinkedIn
           </a>
-          <BuyMeACoffeeButton variant="ghost" size="sm" />
-          <span className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8]">© {CURRENT_YEAR} Donray Williams</span>
-          <Link
-            href="/about"
-            className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]"
-            title="What is Hide Zero Cards?"
-          >
+          <BuyMeACoffeeButton
+            variant="ghost"
+            size="sm"
+            className={`${footerItemClass} h-auto px-0 has-[>svg]:px-0 hover:bg-transparent dark:hover:bg-transparent [&_svg]:animate-none`}
+          />
+          <span className={footerItemClass}>© {CURRENT_YEAR} Donray Williams</span>
+          <Link href="/about" className={footerItemClass} title="What is Hide Zero Cards?">
             About
           </Link>
-          <Link
-            href="/analytics"
-            className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]"
-            title="Public traffic statistics"
-          >
+          <Link href="/analytics" className={footerItemClass} title="Public traffic statistics">
             Analytics
           </Link>
-          <Link
-            href="/privacy"
-            className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]"
-            title="Privacy policy"
-          >
+          <Link href="/privacy" className={footerItemClass} title="Privacy policy">
             Privacy
           </Link>
-          <Link
-            href="/terms"
-            className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]"
-            title="Terms of use"
-          >
+          <Link href="/terms" className={footerItemClass} title="Terms of use">
             Terms
           </Link>
-          <Link
-            href="/version"
-            className="text-[13px] text-[#6B5D4F] dark:text-[#C9BBA8] transition-colors hover:text-[#2B2118] dark:hover:text-[#FFF6EC]"
-            title={`App version v${VERSION} and release history`}
-          >
-            Versions
+          <Link href="/version" className={footerItemClass} title={`App version v${VERSION} and release history`}>
+            Version
           </Link>
         </div>
       </div>

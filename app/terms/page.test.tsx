@@ -5,7 +5,7 @@ import TermsOfUsePage, { metadata } from './page'
 describe('TermsOfUsePage', () => {
   it('renders the main heading and effective date', () => {
     render(<TermsOfUsePage />)
-    expect(screen.getByRole('heading', { name: 'Terms of Use' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Terms of use' })).toBeInTheDocument()
     expect(screen.getByText(/Effective date:/)).toBeInTheDocument()
   })
 
@@ -28,7 +28,7 @@ describe('TermsOfUsePage', () => {
 
   it('links to the privacy policy', () => {
     render(<TermsOfUsePage />)
-    const link = screen.getByRole('link', { name: /Privacy Policy/i })
+    const link = screen.getByRole('link', { name: /privacy policy/i })
     expect(link).toHaveAttribute('href', '/privacy')
   })
 
@@ -40,7 +40,7 @@ describe('TermsOfUsePage', () => {
 
   it('has correct metadata', async () => {
     const meta = await metadata
-    expect(meta.title).toContain('Terms of Use')
+    expect(meta.title).toContain('Terms of use')
     expect(meta.alternates?.canonical).toBe('/terms')
   })
 })

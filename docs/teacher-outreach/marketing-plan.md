@@ -32,7 +32,7 @@ it" and log the answer.
   from developers, consider every request, and never take payment
   for a review. They review about 150 new tools a year, so odds are
   low and the lead time is long.
-- Why first: it is a one time submission, and a listing there is
+- Why first: it is a one-time submission, and a listing there is
   where teachers already search for classroom tools.
 - Cost: free. Owner: Donray submits the form.
 - Copy to submit: "Hide Zero Cards is a free place value tool for
@@ -54,8 +54,8 @@ it" and log the answer.
 
 ### 2. Free lesson on Teachers Pay Teachers
 
-- What: a free one page place value lesson, priced Free, that uses
-  the tool in class. Teachers search TpT for free place value
+- What: a free one-page place-value lesson, priced Free, that uses
+  the tool in class. Teachers search TpT for free place-value
   lessons, and a free listing puts the tool in that search.
 - Why: TpT is a marketplace where educators share original
   resources, and free resources can be listed at no price.
@@ -66,9 +66,8 @@ it" and log the answer.
   That account, and the $29, is his call. Do not open it or pay
   anything without his explicit yes.
 - Lesson outline, one page: title, grade range (elementary place
-  value), 10 minute plan (Roll a number, Hide zeros, ask what each
-  digit is worth, pull the 3 out to show 3,000 in 3,743, Mix and
-  rebuild), link to https://hidezerocards.org, and a note to email
+  value), 10-minute plan (Roll a number, pull the 3 out to show
+  3,000 in 3,743, Hide zeros on 405, Mix and rebuild), link to https://hidezerocards.org, and a note to email
   donrayxwilliams@gmail.com with what worked.
 - Status: lesson written Nov 10, 2026: `tpt-lesson.md` (source),
   `hide-zero-cards-place-value-lesson.pdf` (one page, US Letter),
@@ -80,7 +79,7 @@ it" and log the answer.
 
 ### 3. Short demo from Donray's own accounts
 
-- What: a 30 second screen recording, posted from Donray's own
+- What: a 30-second screen recording, posted from Donray's own
   account, not in a group. Roll a number, Hide zeros, pull the 3
   out to show 3,000. Link to https://hidezerocards.org/about.
 - Why: teacher creators spread free tools this way, with a short
@@ -89,7 +88,7 @@ it" and log the answer.
 - Cost: free. Owner: Donray approves the exact copy, account, and
   time before anything is posted. Nothing is posted or scheduled
   without that approval.
-- Ready copy: "I built a free place value tool for my wife, a
+- Ready copy: "I built a free place-value tool for my wife, a
   teacher. Roll a number, hide the zeros, and pull a card out to
   show what each digit is really worth. Free, no login, no ads.
   Try it: https://hidezerocards.org/about. If you teach place
@@ -105,12 +104,12 @@ it" and log the answer.
   content creators may post, and self-promoting posts on any other
   day are removed. Re-check the sidebar on the day before posting.
   Rules change.
-- Ready copy: "I built a free place value tool, Hide Zero Cards.
+- Ready copy: "I built a free place-value tool, Hide Zero Cards.
   Roll or type a number, hide the zero cards, and drag a card out
   to show its full value. Free, no login, no ads, works on
   projectors and Chromebooks. I built it for my wife, a teacher,
   and I am looking for real classroom feedback. What would make
-  this useful, or not useful, in your place value lessons?
+  this useful, or not useful, in your place-value lessons?
   https://hidezerocards.org/about"
 - Status: not posted.
 

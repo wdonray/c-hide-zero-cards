@@ -17,12 +17,15 @@ test.describe('number input and cards', () => {
     await expect(cards.locator(':scope > div')).toHaveCount(4)
   })
 
-  test('auto-rolls a randomized example on load (no empty state)', async ({ page }) => {
-    // The page auto-rolls on mount so it is never empty; cards appear after
-    // the roll's short delay.
+  test('seeds 2,609 on first load (no empty state)', async ({ page }) => {
+    // First load seeds 2,609: the tens zero card makes Hide zeros obvious,
+    // and the fan is present without a roll delay.
+    await expect(page.getByPlaceholder('Type a number')).toHaveValue('2,609')
     const cards = page.getByRole('application', { name: 'Draggable place value cards' })
-    await expect(cards.locator(':scope > div').first()).toBeVisible({ timeout: 5000 })
-    await expect(page.getByText('Type a number above to see your cards!')).toHaveCount(0)
+    await expect(cards.locator(':scope > div')).toHaveCount(4)
+    await expect(page.getByText('Type a number or tap Roll')).toHaveCount(0)
+    // The hint line under the input states the range.
+    await expect(page.getByText('Numbers from 1 to 1,000,000,000')).toBeVisible()
   })
 
   test('hides and shows zero cards', async ({ page }) => {
@@ -34,11 +37,11 @@ test.describe('number input and cards', () => {
 
     // Hiding blanks the zero card in place (visibility:hidden keeps its
     // position and size); the card is never removed, so the count stays 4.
-    await page.getByTitle('Hide zero cards', { exact: true }).click()
+    await page.getByTitle('Hide zeros', { exact: true }).click()
     await expect(cards.getByText('000', { exact: true })).toBeHidden()
     await expect(cards.locator(':scope > div')).toHaveCount(4)
 
-    await page.getByTitle('Show zero cards', { exact: true }).click()
+    await page.getByTitle('Show zeros', { exact: true }).click()
     await expect(cards.getByText('000', { exact: true })).toBeVisible()
     await expect(cards.locator(':scope > div')).toHaveCount(4)
   })
@@ -56,10 +59,10 @@ test.describe('toolbar actions', () => {
     await expect(cardDivs).toHaveCount(4)
     const initialTransforms = await cardDivs.evaluateAll((els) => els.map((el) => (el as HTMLElement).style.transform))
 
-    const resetButton = page.getByTitle('Reset cards to original position', { exact: true })
+    const resetButton = page.getByTitle('Reset, return cards to the fan', { exact: true })
     await expect(resetButton).toBeDisabled()
 
-    await page.getByTitle('Randomize card position', { exact: true }).click()
+    await page.getByTitle('Mix, scatter the cards', { exact: true }).click()
     await expect(resetButton).toBeEnabled()
 
     // Card repositioning is applied during render, so poll instead of
@@ -82,12 +85,12 @@ test.describe('toolbar actions', () => {
   })
 
   test('clears the input and the cards', async ({ page }) => {
-    await page.getByTitle('Clear input number and reset cards', { exact: true }).click()
+    await page.getByTitle('Clear, remove the number', { exact: true }).click()
 
     await expect(page.getByPlaceholder('Type a number')).toHaveValue('')
-    // Clearing is intentional (not a fresh load), so no auto-roll: the
-    // workspace is empty and the old instructional empty state is gone.
-    await expect(page.getByText('Type a number above to see your cards!')).toHaveCount(0)
+    // Clearing is intentional (not a fresh load), so no re-seed: the
+    // workspace shows the cleared-state prompt instead of cards.
+    await expect(page.getByText('Type a number or tap Roll')).toBeVisible()
     await expect(
       page.getByRole('application', { name: 'Draggable place value cards' }).locator(':scope > div')
     ).toHaveCount(0)
@@ -112,8 +115,8 @@ test.describe('roll and random range', () => {
     const input = page.getByPlaceholder('Type a number')
     const rollButton = page.getByRole('button', { name: 'Roll' })
 
-    await page.getByTitle('Set random number range', { exact: true }).click()
-    await page.getByRole('button', { name: '100', exact: true }).click()
+    await page.getByTitle('Range, set the random number range', { exact: true }).click()
+    await page.getByRole('radio', { name: 'Up to 100', exact: true }).click()
     await page.keyboard.press('Escape')
 
     await rollButton.click()
@@ -130,7 +133,7 @@ test.describe('roll and random range', () => {
     const input = page.getByPlaceholder('Type a number')
     const rollButton = page.getByRole('button', { name: 'Roll' })
 
-    await page.getByTitle('Set random number range', { exact: true }).click()
+    await page.getByTitle('Range, set the random number range', { exact: true }).click()
     await page.getByLabel('Zero focus').click()
     await page.keyboard.press('Escape')
 
@@ -149,30 +152,30 @@ test.describe('number forms dialog', () => {
   })
 
   test('shows all four representations', async ({ page }) => {
-    const dialog = page.getByRole('dialog', { name: 'Number Forms & Representations' })
+    const dialog = page.getByRole('dialog', { name: 'Ways to write it' })
     await expect(dialog).toBeVisible()
 
     // Word form is the default tab.
     await expect(dialog.getByText('one thousand two hundred thirty-four')).toBeVisible()
 
-    await dialog.getByRole('tab', { name: 'Expanded Form' }).click()
+    await dialog.getByRole('tab', { name: 'Expanded form' }).click()
     await expect(dialog.getByText('1,000 + 200 + 30 + 4')).toBeVisible()
 
-    await dialog.getByRole('tab', { name: 'Unit Form' }).click()
-    await expect(dialog.getByText('1 thousand , 2 hundreds , 3 tens , 4 ones')).toBeVisible()
+    await dialog.getByRole('tab', { name: 'Unit form' }).click()
+    await expect(dialog.getByText('1 thousand, 2 hundreds, 3 tens, 4 ones')).toBeVisible()
 
-    await dialog.getByRole('tab', { name: 'Standard Form' }).click()
-    await expect(dialog.getByText('1,234')).toBeVisible()
+    await dialog.getByRole('tab', { name: 'Standard form' }).click()
+    await expect(dialog.getByText('1,234', { exact: true })).toBeVisible()
   })
 
   test('reveal cards shifts the dialog aside', async ({ page }) => {
-    const dialog = page.getByRole('dialog', { name: 'Number Forms & Representations' })
+    const dialog = page.getByRole('dialog', { name: 'Ways to write it' })
 
-    await dialog.getByRole('button', { name: 'Reveal cards' }).click()
-    await expect(dialog.getByRole('button', { name: 'Hide cards' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Show the cards' }).click()
+    await expect(dialog.getByRole('button', { name: 'Hide the cards' })).toBeVisible()
 
-    await dialog.getByRole('button', { name: 'Hide cards' }).click()
-    await expect(dialog.getByRole('button', { name: 'Reveal cards' })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Hide the cards' }).click()
+    await expect(dialog.getByRole('button', { name: 'Show the cards' })).toBeVisible()
   })
 })
 
@@ -180,11 +183,11 @@ test.describe("teacher's guide", () => {
   test('opens the guide and switches tabs', async ({ page }) => {
     await page.goto('/')
 
-    await page.getByRole('button', { name: 'Guide' }).click()
-    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards - Teacher's Guide" })
+    await page.getByRole('button', { name: "Teacher's guide" }).click()
+    const dialog = page.getByRole('dialog', { name: "Hide Zero Cards: Teacher's guide" })
     await expect(dialog).toBeVisible()
 
-    for (const tab of ['Quick Start', 'Toolbar Features', 'Activities', 'Assessment']) {
+    for (const tab of ['Quick start', 'Controls', 'Activities']) {
       await dialog.getByRole('tab', { name: tab }).click()
       await expect(dialog.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true')
     }
@@ -203,10 +206,10 @@ test.describe('theme toggle', () => {
     // The toggle is a direct light/dark switch: no menu opens.
     await expect(page.getByRole('menu')).toHaveCount(0)
 
-    await page.getByTitle('Toggle light/dark mode', { exact: true }).click()
+    await page.getByTitle('Theme, switch light or dark', { exact: true }).click()
     await expect(html).toHaveClass(/dark/)
 
-    await page.getByTitle('Toggle light/dark mode', { exact: true }).click()
+    await page.getByTitle('Theme, switch light or dark', { exact: true }).click()
     await expect(html).toHaveClass(/light/)
   })
 })

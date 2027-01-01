@@ -40,7 +40,7 @@ test.describe('more sheet polish', () => {
     const sheet = await openMoreSheet(page)
 
     const closeBox = await sheet.getByRole('button', { name: 'Close' }).boundingBox()
-    const toggleBox = await sheet.getByTitle('Set random number range', { exact: true }).boundingBox()
+    const toggleBox = await sheet.getByTitle(/change random number range/).boundingBox()
     expect(closeBox, 'close button should have a bounding box').not.toBeNull()
     expect(toggleBox, 'range toggle should have a bounding box').not.toBeNull()
 
@@ -51,12 +51,12 @@ test.describe('more sheet polish', () => {
   test('range options expand inline as large, non-overlapping rows (no popover)', async ({ page }) => {
     const sheet = await openMoreSheet(page)
 
-    await sheet.getByTitle('Set random number range', { exact: true }).click()
+    await sheet.getByTitle(/change random number range/).click()
 
     // No overlapping popover is opened on mobile.
     await expect(page.locator('[data-slot="popover-content"]')).toHaveCount(0)
 
-    const options = sheet.getByRole('button', { name: /^Up to / })
+    const options = sheet.getByRole('radio', { name: /^Up to / })
     await expect(options).toHaveCount(8)
 
     const boxes: Array<{ x: number; y: number; width: number; height: number }> = []
@@ -81,15 +81,15 @@ test.describe('more sheet polish', () => {
   test('selecting a range collapses the list and marks the selection', async ({ page }) => {
     const sheet = await openMoreSheet(page)
 
-    await sheet.getByTitle('Set random number range', { exact: true }).click()
-    await sheet.getByRole('button', { name: 'Up to 100', exact: true }).click()
+    await sheet.getByTitle(/change random number range/).click()
+    await sheet.getByRole('radio', { name: 'Up to 100', exact: true }).click()
 
     // Selecting collapses the inline list.
-    await expect(sheet.getByRole('button', { name: 'Up to 100', exact: true })).toBeHidden()
+    await expect(sheet.getByRole('radio', { name: 'Up to 100', exact: true })).toBeHidden()
 
     // Re-expanding shows the choice marked selected.
-    await sheet.getByTitle('Set random number range', { exact: true }).click()
-    await expect(sheet.getByRole('button', { name: 'Up to 100', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await sheet.getByTitle(/change random number range/).click()
+    await expect(sheet.getByRole('radio', { name: 'Up to 100', exact: true })).toHaveAttribute('aria-checked', 'true')
   })
 
   test('the App version row is an obvious link to /version', async ({ page }) => {

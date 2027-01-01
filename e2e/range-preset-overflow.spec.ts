@@ -8,9 +8,9 @@ import { test, expect } from '@playwright/test'
 test.describe('random number range popover', () => {
   test('preset labels never overflow their buttons', async ({ page }) => {
     await page.goto('/')
-    await page.getByTitle('Set random number range', { exact: true }).click()
+    await page.getByTitle('Range, set the random number range', { exact: true }).click()
 
-    const presets = page.locator('button[title^="Set random number range to"]')
+    const presets = page.locator('button[title^="Up to "]')
     await expect(presets.first()).toBeVisible()
 
     const measurements = await presets.evaluateAll((els) =>

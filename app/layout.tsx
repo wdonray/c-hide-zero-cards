@@ -12,6 +12,7 @@ import { Toaster } from '@/components/ui/sonner'
 import AnalyticsTracker from '@/components/AnalyticsTracker'
 import { VersionReloadToast } from '@/components/VersionReloadToast'
 import { ErrorToaster } from '@/components/ErrorToaster'
+import { SITE_AUDIENCE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from './site-metadata'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -31,24 +32,23 @@ const baloo2 = Baloo_2({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hidezerocards.org'),
-  title: 'Hide Zero Cards - Interactive Place Value Teaching Tool',
-  description:
-    'Transform how your students understand place values with this interactive, hands-on learning tool. Perfect for teachers and students learning math concepts.',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   keywords: [
     'place value teaching',
     'math education tool',
-    'fourth grade math',
+    'third and fourth grade math',
     'interactive learning',
     'number cards',
     'elementary math',
     'teaching tool',
     'math manipulatives',
-    'place value cards',
+    'place-value cards',
     'educational technology',
   ],
   authors: [{ name: 'Donray Williams' }],
   creator: 'Donray Williams',
-  publisher: 'Hide Zero Cards',
+  publisher: SITE_NAME,
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -73,29 +73,27 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'Hide Zero Cards - Interactive Place Value Teaching Tool',
-    description:
-      'Transform how your students understand place values with this interactive, hands-on learning tool. Perfect for teachers and students.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     type: 'website',
     locale: 'en_US',
     url: 'https://hidezerocards.org',
-    siteName: 'Hide Zero Cards',
+    siteName: SITE_NAME,
     images: [
       {
         url: '/logo.png',
         width: 493,
         height: 506,
-        alt: 'Hide Zero Cards - Place Value Teaching Tool',
+        alt: SITE_TITLE,
         type: 'image/png',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Hide Zero Cards - Interactive Place Value Teaching Tool',
-    description: 'Transform how your students understand place values with this interactive, hands-on learning tool.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images: ['/logo.png'],
-    creator: '@hidezerocards',
   },
 }
 
@@ -116,8 +114,8 @@ export default function RootLayout({
   const organizationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Hide Zero Cards',
-    description: 'Transform how your students understand place values with this interactive, hands-on learning tool',
+    name: SITE_NAME,
+    description: SITE_DESCRIPTION,
     url: 'https://hidezerocards.org',
     logo: {
       '@type': 'ImageObject',
@@ -130,25 +128,20 @@ export default function RootLayout({
       url: 'https://hidezerocards.org/logo.png',
       width: 493,
       height: 506,
-      alt: 'Hide Zero Cards Logo',
+      alt: 'Hide Zero Cards logo',
     },
     founder: {
       '@type': 'Person',
       name: 'Donray Williams',
     },
-    educationalCredentialAwarded: 'Mathematical Understanding',
-    audience: {
-      '@type': 'EducationalAudience',
-      educationalRole: ['teacher', 'student'],
-      audienceType: 'Elementary School',
-    },
+    audience: SITE_AUDIENCE,
   }
 
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Hide Zero Cards',
-    description: 'Interactive place value teaching tool for elementary education',
+    name: SITE_NAME,
+    description: SITE_DESCRIPTION,
     url: 'https://hidezerocards.org',
     logo: {
       '@type': 'ImageObject',
@@ -161,21 +154,22 @@ export default function RootLayout({
       url: 'https://hidezerocards.org/logo.png',
       width: 493,
       height: 506,
-      alt: 'Hide Zero Cards Logo',
+      alt: 'Hide Zero Cards logo',
     },
     about: {
       '@type': 'Thing',
-      name: 'Place Value Education',
-      description: 'Mathematical concept teaching place values in elementary education',
+      name: 'Place value',
+      description: 'What each digit in a number is worth, taught in grades 3 and 4',
     },
+    audience: SITE_AUDIENCE,
   }
 
   const softwareApplicationJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
-    name: 'Hide Zero Cards',
+    name: SITE_NAME,
     applicationCategory: 'EducationalApplication',
-    description: 'Interactive educational tool for teaching place values to fourth-grade students',
+    description: SITE_DESCRIPTION,
     url: 'https://hidezerocards.org',
     operatingSystem: 'Web Browser',
     permissions: 'Free to use',
@@ -185,9 +179,10 @@ export default function RootLayout({
       priceCurrency: 'USD',
     },
     educationalUse: 'instruction',
-    educationalLevel: 'Elementary School',
-    learningResourceType: 'Interactive Tool',
-    typicalAgeRange: '8-12',
+    educationalLevel: 'Grades 3 and 4',
+    learningResourceType: 'Interactive tool',
+    typicalAgeRange: '8-10',
+    audience: SITE_AUDIENCE,
   }
 
   return (

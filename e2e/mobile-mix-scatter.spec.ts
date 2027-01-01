@@ -43,7 +43,7 @@ async function cardBoxes(page: Page, count: number): Promise<Box[]> {
 async function mix(page: Page) {
   await page.getByPlaceholder('Type a number').fill('691193')
   await expect(cards(page)).toHaveCount(6)
-  await page.getByTitle('Randomize card position').click()
+  await page.getByTitle('Mix, scatter the cards').click()
 }
 
 /**
@@ -59,13 +59,19 @@ async function scatterRegion(page: Page): Promise<Box> {
       const r = el.getBoundingClientRect()
       return r.width > 0 && r.height > 0 ? { x: r.x, y: r.y, width: r.width, height: r.height } : null
     }
-    const tops = [rectOf('app-header'), rectOf('app-toolbar'), rectOf('number-input')].filter(
+    const tops = [
+      rectOf('app-header'),
+      rectOf('app-toolbar'),
+      rectOf('number-input'),
+      rectOf('number-input-wrap'),
+    ].filter((r): r is Box => r !== null)
+    const bottoms = [rectOf('app-footer'), rectOf('mobile-zero-state'), rectOf('mobile-action-bar')].filter(
       (r): r is Box => r !== null
     )
-    const bottoms = [rectOf('app-footer'), rectOf('mobile-action-bar')].filter((r): r is Box => r !== null)
-    const y = Math.max(...tops.map((r) => r.y + r.height))
-    const bottom = Math.min(...bottoms.map((r) => r.y))
-    return { x: 0, y, width: window.innerWidth, height: bottom - y }
+    const top = Math.max(...tops.map((r) => r.y + r.height))
+    const bottom = Math.min(window.innerHeight, ...bottoms.map((r) => r.y))
+    // The app insets the scatter region 12px from chrome and screen edges.
+    return { x: 12, y: top + 12, width: window.innerWidth - 24, height: bottom - top - 24 }
   })
 }
 
@@ -161,7 +167,7 @@ test.describe('desktop mix scatter (1280px)', () => {
     const boxes = await cardBoxes(page, 6)
     const region = await scatterRegion(page)
     expect(region.height).toBeGreaterThan(300)
-    expect(region.width).toBe(1280)
+    expect(region.width).toBe(1280 - 24)
     for (const [i, box] of boxes.entries()) {
       expectInside(box, region, `card ${i}`)
     }

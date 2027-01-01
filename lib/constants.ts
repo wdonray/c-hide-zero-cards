@@ -146,28 +146,6 @@ export const COARSE_POINTER_TOUCH_TARGET = 'pointer-coarse:min-h-11 pointer-coar
 export const LOCAL_STORAGE_KEYS = {
   /** Whether the header is collapsed to save screen space */
   IS_HEADER_COLLAPSED: 'hzc-is-header-collapsed',
-  /** Whether the user has seen the first-time toast notification */
-  HAS_SEEN_FIRST_TIME_TOAST: 'hzc-has-seen-first-time-toast',
-} as const
-
-// =============================================================================
-// TOAST NOTIFICATION CONSTANTS
-// =============================================================================
-
-/**
- * Duration (in milliseconds) for the first-time user toast notification
- * Set to 12 seconds to give children enough time to read the message
- */
-export const FIRST_TIME_TOAST_DURATION = 12000
-
-/**
- * Styling configuration for the first-time user toast notification
- * Uses CSS custom properties for theme-aware colors
- */
-export const FIRST_TIME_TOAST_STYLE = {
-  background: 'var(--toast-bg)',
-  color: 'var(--toast-text)',
-  border: '1px solid var(--toast-border)',
 } as const
 
 // =============================================================================
@@ -191,5 +169,4 @@ export enum InstructionalGuideDialogTab {
   QUICK_START = 'quick-start',
   TOOLBAR_FEATURES = 'toolbar-features',
   ACTIVITIES = 'activities',
-  ASSESSMENT = 'assessment',
 }

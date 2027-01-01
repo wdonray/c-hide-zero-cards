@@ -4,18 +4,17 @@ import EnablePageScroll from '@/components/EnablePageScroll'
 import { AboutDemoFan } from '@/components/AboutDemoFan'
 import { AboutFan } from '@/components/AboutFan'
 import { StaticFan } from '@/components/StaticFan'
+import { SITE_DESCRIPTION } from '../site-metadata'
 
 export const metadata: Metadata = {
   title: 'About | Hide Zero Cards',
-  description:
-    'Hide Zero Cards is a free place-value tool for elementary classrooms. Roll a number, hide the zeros, and let students explore how numbers are built.',
+  description: SITE_DESCRIPTION,
   alternates: {
     canonical: '/about',
   },
   openGraph: {
     title: 'About | Hide Zero Cards',
-    description:
-      'Hide Zero Cards is a free place-value tool for elementary classrooms. Roll a number, hide the zeros, and let students explore how numbers are built.',
+    description: SITE_DESCRIPTION,
     url: '/about',
     siteName: 'Hide Zero Cards',
     locale: 'en_US',
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
         url: '/logo.png',
         width: 493,
         height: 506,
-        alt: 'Hide Zero Cards - Place Value Teaching Tool',
+        alt: 'Hide Zero Cards place-value cards',
         type: 'image/png',
       },
     ],
@@ -41,11 +40,13 @@ const FAN_3743 = [
   { firstDigit: 3, placeValue: 1 },
 ]
 
-const FAN_2609 = [
-  { firstDigit: 2, placeValue: 1000 },
-  { firstDigit: 6, placeValue: 100 },
+// Step 2 uses a trailing-zero number so hiding is unmistakable: both zero
+// cards hide in place and only the 3 and 7 cards are left.
+const FAN_3700 = [
+  { firstDigit: 3, placeValue: 1000 },
+  { firstDigit: 7, placeValue: 100 },
   { firstDigit: 0, placeValue: 10 },
-  { firstDigit: 9, placeValue: 1 },
+  { firstDigit: 0, placeValue: 1 },
 ]
 
 const STEPS = [
@@ -56,8 +57,8 @@ const STEPS = [
   },
   {
     title: 'Hide the zeros',
-    body: 'One tap hides every zero card in place, so students focus on what each digit is worth.',
-    fan: <AboutFan cards={FAN_2609} fontSize="clamp(26px, 7vw, 34px)" hideZeros />,
+    body: 'In 3,700, one tap hides both zero cards in place. Only the 3 and 7 cards are left, so students can focus on what each digit is worth.',
+    fan: <AboutFan cards={FAN_3700} fontSize="clamp(26px, 7vw, 34px)" hideZeros />,
   },
   {
     title: 'Drag to explore',
@@ -77,19 +78,19 @@ const FEATURES = [
   },
   {
     title: 'Ways to write it',
-    body: 'Word form, expanded form, and unit form open in a panel for reading and writing practice.',
+    body: 'Word form, unit form, expanded form, and standard form open in a panel for reading and writing practice.',
   },
   {
     title: 'Mix and rebuild',
-    body: 'Scatter the cards, then have students drag them back into place value order.',
+    body: 'Scatter the cards, then have students drag them back into place-value order.',
   },
   {
     title: 'Dark mode',
-    body: 'A warm dark theme for projectors and smartboards in dim classrooms.',
+    body: 'A warm dark theme for projectors and interactive whiteboards in dim classrooms.',
   },
   {
     title: 'No login, no ads',
-    body: 'Free for classrooms. Nothing to install, no accounts, nothing tracking students.',
+    body: 'Free for classrooms. Nothing to install, no student accounts, and no ads.',
   },
 ]
 
@@ -113,11 +114,8 @@ export default function AboutPage() {
 
       {/* Hero: headline wins, one dark button, then the real fan to try. */}
       <div className="space-y-5 text-center">
-        <p
-          className="text-xs font-bold uppercase tracking-[0.22em] text-[#C14E33] dark:text-[#E8836B] md:text-sm"
-          style={baloo}
-        >
-          A place-value tool for elementary classrooms
+        <p className="text-xs font-bold uppercase tracking-[0.22em] coral-text md:text-sm" style={baloo}>
+          A place-value tool for grades 3 and 4
         </p>
         <h1
           className="text-[56px] font-bold leading-[0.95] tracking-tight text-[#2B2118] dark:text-[#FFF6EC] md:text-[88px]"
@@ -130,7 +128,7 @@ export default function AboutPage() {
           number as a fan of cards, hide the zeros with one tap, and let students pull cards apart to see what each
           digit is really worth.
         </p>
-        <div className="pt-2">
+        <div className="pt-2 print:hidden">
           <OpenToolButton />
         </div>
         <div className="pt-6">
@@ -150,11 +148,9 @@ export default function AboutPage() {
         <div className="grid gap-14 md:grid-cols-3 md:gap-8">
           {STEPS.map((step, i) => (
             <div key={step.title} className="space-y-4">
-              <div className="flex h-[150px] items-start justify-center md:h-[160px]">{step.fan}</div>
-              <p
-                className="text-xs font-bold uppercase tracking-[0.22em] text-[#C14E33] dark:text-[#E8836B]"
-                style={baloo}
-              >
+              {/* One reserved height with tops aligned, so all three fans share a baseline. */}
+              <div className="flex h-[150px] items-start justify-center">{step.fan}</div>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] coral-text" style={baloo}>
                 Step {i + 1}
               </p>
               <h3 className="text-xl font-bold text-[#2B2118] dark:text-[#FFF6EC]" style={baloo}>
@@ -214,9 +210,9 @@ export default function AboutPage() {
           Who it is for
         </h2>
         <p className="text-lg leading-relaxed text-[#6B5D4F] dark:text-[#C9BBA8]">
-          Hide Zero Cards is for elementary teachers and homeschool educators teaching place value, whether you follow a
-          published curriculum or your own sequence. It works on projectors, smartboards, tablets, and Chromebooks.
-          There is also a built-in teacher&apos;s guide in the app with activity ideas.
+          Hide Zero Cards is for teachers and homeschool educators teaching place value in grades 3 and 4, whether you
+          follow a published curriculum or your own sequence. It works on projectors, interactive whiteboards, tablets,
+          and Chromebooks. There is also a built-in teacher&apos;s guide in the app with activity ideas.
         </p>
       </section>
 
@@ -229,7 +225,7 @@ export default function AboutPage() {
         <p className="mx-auto max-w-xl leading-relaxed text-[#6B5D4F] dark:text-[#C9BBA8]">
           Open the tool and roll your first number. Free for classrooms, no login, no ads.
         </p>
-        <div className="pt-2">
+        <div className="pt-2 print:hidden">
           <OpenToolButton />
         </div>
       </div>

@@ -27,8 +27,8 @@ test.beforeEach(async ({ page }) => {
 
 async function openNumberForms(page: Page): Promise<Locator> {
   await page.getByPlaceholder('Type a number').fill('1234')
-  await page.getByTitle(/Number Forms/, { exact: false }).click()
-  const dialog = page.getByRole('dialog', { name: /Number Forms/ })
+  await page.getByRole('button', { name: 'Forms, ways to write the number' }).click()
+  const dialog = page.getByRole('dialog', { name: /Ways to write it/ })
   await expect(dialog).toBeVisible()
   return dialog
 }
@@ -48,7 +48,7 @@ test('dialog fits within the viewport', async ({ page }) => {
 test('all four forms are shown as stacked sections (no tab row)', async ({ page }) => {
   const dialog = await openNumberForms(page)
   await expect(dialog.getByRole('tablist')).toHaveCount(0)
-  for (const name of ['Word Form', 'Unit Form', 'Expanded Form', 'Standard Form']) {
+  for (const name of ['Word form', 'Unit form', 'Expanded form', 'Standard form']) {
     const heading = dialog.getByRole('heading', { name })
     await heading.scrollIntoViewIfNeeded()
     await expect(heading).toBeVisible()

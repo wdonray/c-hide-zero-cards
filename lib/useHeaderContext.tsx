@@ -47,7 +47,11 @@ export function HeaderProvider({ children }: { children: ReactNode }) {
     return saved !== null ? JSON.parse(saved) : false
   })
 
-  const [inputNumber, setInputNumber] = useState<number | null>(null)
+  // First load seeds 2,609 (design audit): its tens zero card makes the
+  // Hide zeros action obvious, and seeding in state means the fan is
+  // present on first paint with no empty-state flash. Clearing the input
+  // afterwards is intentional and stays cleared.
+  const [inputNumber, setInputNumber] = useState<number | null>(2609)
   const [resetTrigger, setResetTrigger] = useState(0)
   const [randomizeTrigger, setRandomizeTrigger] = useState(0)
   const [randomNumberRange, setRandomNumberRange] = useState<[number, number]>([1, DEFAULT_MAX_RANDOM_NUMBER])
@@ -61,14 +65,20 @@ export function HeaderProvider({ children }: { children: ReactNode }) {
   const numberInputRef = useRef<NumberInputRef>(null)
   const [scatterArea, setScatterArea] = useState<ScatterArea | null>(null)
 
-  // Clearing the input also re-seats the cards and resets the triggers.
-  // Centralized here (was a setState-in-effect in HomePageClient watching
-  // inputNumber) so every null assignment behaves identically, batched in the
+  // A new number (typed or rolled) starts with its cards in the fan:
+  // moved state resets, so Hide zeros re-enables without a manual Reset,
+  // and scattered positions from the previous number never carry over.
+  // Clearing also re-seats the cards and resets the triggers. Centralized
+  // here so every assignment behaves identically, batched in the
   // originating event with no cascading render.
   function setInputNumberAndResetTriggers(value: number | null) {
     setInputNumber(value)
     if (value === null) {
       setResetTrigger(0)
+      setRandomizeTrigger(0)
+      setCardsMoved(false)
+    } else if (value !== inputNumber) {
+      setResetTrigger((prev) => prev + 1)
       setRandomizeTrigger(0)
       setCardsMoved(false)
     }
@@ -100,8 +110,11 @@ export function HeaderProvider({ children }: { children: ReactNode }) {
     }
 
     function delayedSetInputNumber() {
-      setInputNumber(randomNumber)
-      handleResetCardPosition()
+      // Goes through the shared setter so a roll resets moved state and
+      // re-seats the cards exactly like typing a new number does.
+      setInputNumberAndResetTriggers(randomNumber)
+      // Rolling the same number again still re-seats scattered cards.
+      if (randomNumber === inputNumber) handleResetCardPosition()
       setIsDiceRolling(false)
     }
 

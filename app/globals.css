@@ -88,6 +88,18 @@
   --kids-muted: #6b5d4f;
   --kids-primary: #c14e33;
   --kids-primary-dark: #8f3520;
+  /* Small coral text on cream: #c14e33 on #fff6ec is 4.46:1, just under
+     the 4.5:1 floor for small text. #a83f28 (the button hover shade) is
+     5.77:1 on cream and 6.16:1 on white. Buttons keep #c14e33, where
+     white text on it is 4.77:1. */
+  --kids-coral-text: #a83f28;
+  /* Card and input surfaces, so dark mode flips in one place. Component
+     classes should read these instead of hardcoding a white surface. */
+  --kids-card-surface: #ffffff;
+  --kids-card-border: #2b2118;
+  --kids-input-surface: #ffffff;
+  --kids-input-border: #2b2118;
+  --kids-fullscreen-surface: #fff6ec;
   --kids-border: #e8dcc8;
   --font-baloo: var(--font-baloo);
   /* Workspace dot texture: subtle in light mode, warm cream in dark mode */
@@ -130,6 +142,13 @@
   --toast-bg: oklch(0.18 0.008 85);
   --toast-text: oklch(0.985 0 0);
   --toast-border: oklch(0.22 0.012 85);
+  /* #e8836b on the dark page surface (#1a1512) is 6.8:1. */
+  --kids-coral-text: #e8836b;
+  --kids-card-surface: #2a2118;
+  --kids-card-border: #5a4a3a;
+  --kids-input-surface: #1a1512;
+  --kids-input-border: #5a4a3a;
+  --kids-fullscreen-surface: #1a1512;
 }
 
 @layer base {
@@ -299,4 +318,66 @@
 button:not(:disabled),
 [role='button']:not([aria-disabled='true']) {
   cursor: pointer;
+}
+
+/* Small coral text (eyebrows, step labels, inline links). The color flips
+   with the theme through --kids-coral-text; see the contrast notes above. */
+.coral-text {
+  color: var(--kids-coral-text);
+}
+
+/* The 404 page can arrive on any path, so the pathname checks that unmount
+   the toolbar and mobile action bar on the info pages cannot cover it.
+   The page marks itself with data-not-found-page and the card chrome,
+   whose actions would be dead there, is hidden while the marker is
+   present. display: none also removes it from the accessibility tree. */
+body:has([data-not-found-page]) #app-toolbar,
+body:has([data-not-found-page]) #mobile-action-bar {
+  display: none;
+}
+
+/* Print: the fan and the page content only. Header, toolbar, footer,
+   mobile action bar, dialogs, toasts, and buttons are screen chrome and
+   stay off paper. Card colors print as shown. */
+@media print {
+  #app-header,
+  #app-toolbar,
+  #app-footer,
+  #mobile-action-bar,
+  #bmc-wbtn,
+  [data-slot='dialog-overlay'],
+  [data-slot='dialog-content'],
+  [data-sonner-toaster],
+  button {
+    display: none !important;
+  }
+
+  html,
+  body {
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+  }
+
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .workspace-dots {
+    background-image: none !important;
+  }
+
+  /* Paper is white even when the screen theme is dark. Fan cards keep
+     their white digits: they are plain divs inside an aria-hidden
+     wrapper, so this text rule never reaches them. */
+  main :is(h1, h2, h3, p, li, a, span, td, th):not([aria-hidden='true'] *) {
+    color: #2b2118 !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

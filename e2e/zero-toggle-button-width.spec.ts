@@ -20,20 +20,21 @@ test.describe('zero toggle button width (issue #152)', () => {
     await page.goto('/')
     await page.getByPlaceholder('Type a number').fill('2040')
 
-    const showButton = page.getByRole('button', { name: 'Show zeros' })
-    const before = await showButton.boundingBox()
+    // Zeros start shown, so the label offers the next action: Hide zeros.
+    const hideButton = page.getByRole('button', { name: 'Hide zeros' })
+    const before = await hideButton.boundingBox()
     expect(before).not.toBeNull()
 
-    await showButton.click()
+    await hideButton.click()
 
-    const hideButton = page.getByRole('button', { name: 'Hide zeros' })
-    const after = await hideButton.boundingBox()
+    const showButton = page.getByRole('button', { name: 'Show zeros' })
+    const after = await showButton.boundingBox()
     expect(after).not.toBeNull()
     expect(after!.width).toBe(before!.width)
 
     // Toggling back must be stable too.
-    await hideButton.click()
-    const back = await page.getByRole('button', { name: 'Show zeros' }).boundingBox()
+    await showButton.click()
+    const back = await page.getByRole('button', { name: 'Hide zeros' }).boundingBox()
     expect(back).not.toBeNull()
     expect(back!.width).toBe(before!.width)
   })

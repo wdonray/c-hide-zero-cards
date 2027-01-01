@@ -1,4 +1,4 @@
-# Teachers Pay Teachers listing: Hide the Zeros place value lesson
+# Teachers Pay Teachers listing: Hide the Zeros place-value lesson
 
 Status: LISTED and live Nov 10, 2026. Store: Donray Williams,
 https://www.teacherspayteachers.com/store/donray-williams
@@ -133,6 +133,10 @@ Listing copy below).
 
 ## Listing copy
 
+Copy below corrected Jan 1, 2027 (6-page card PDFs, Hide zeros
+examples, Ways to write it). The live listing still shows the
+older text until Donray updates it on TpT.
+
 Title: 3rd & 4th Grade Place Value Lesson - Hide the Zeros: A 10-Minute Lesson
 
 Price: Free
@@ -151,32 +155,33 @@ Activity
 
 Description:
 
-Place Value Made Fun with Hide Zero Cards
+Place value, made fun with Hide Zero Cards
 
 A free, engaging online tool
 
 Try it live: https://hidezerocards.org
 
-A free 10-minute place value lesson for elementary classrooms,
+A free 10-minute place-value lesson for elementary classrooms,
 built around Hide Zero Cards. This folder has the lesson plus
 print-and-cut cards to 1,000, so you can use the free tool on
 screen or the cards in small groups and centers.
 
-Roll or type a number, and it fans out as color coded place
-value cards. Tap Hide zeros and the zero cards hide in place,
-so 3,743 reads as 3, 7, 4, 3 while the class talks about what
-each digit is worth. Pull the 3 card out and it shows 3,000.
+Roll or type a number, and it fans out as color-coded
+place-value cards. Start with 3,743 and pull the 3 card out: it
+shows 3,000. Then type 405 and tap Hide zeros. The tens zero
+card hides in place and the 400 card shows in full, so the
+number still reads 405.
 
 What is inside:
 
 - 01 Teacher Instructions: the 10-minute lesson plan, website
   first, no printing required
 - 02 Print and Cut Cards, Black and White: cards to 1,000 for
-  any printer, 4 pages
+  any printer, 6 pages
 - 03 Print and Cut Cards, Color: the same cards in the app
-  colors, 4 pages
-- Steps for Roll, Hide zeros, Mix and rebuild, and Number Forms
-- Three numbers to try: 3,743, 2,609, and 180,736
+  colors, 6 pages
+- Steps for Roll, Hide zeros, Mix and rebuild, and Ways to write it
+- Numbers to try: 3,743, 3,700, 405, and 2,609
 - Talk prompts for the class
 - How to set the Roll range from up to 100 to up to
   1,000,000,000 for the level you are teaching
@@ -189,9 +194,6 @@ guide in the app.
 If you try it, the builder would love to hear what happened.
 Email donrayxwilliams@gmail.com with the grade, what worked,
 and what confused students.
-
-Follow my store for more free lessons built around free
-classroom tools.
 
 ## Steps to list it
 

@@ -131,7 +131,7 @@ test.describe('card fan full values', () => {
       test('800,502 hidden hides whole zero cards in position, never "852"', async ({ page }) => {
         await page.getByPlaceholder('Type a number').fill('800502')
         const { cards: shown } = await fanCards(page)
-        await page.getByTitle('Hide zero cards', { exact: true }).click()
+        await page.getByTitle('Hide zeros', { exact: true }).click()
         const { cards: hidden } = await fanCards(page)
 
         // All cards still present (never removed); zero cards fully
@@ -197,7 +197,7 @@ test.describe('card fan full values', () => {
         await page.getByPlaceholder('Type a number').fill('940934')
         const { cards: shown } = await fanCards(page)
 
-        await page.getByTitle('Hide zero cards', { exact: true }).click()
+        await page.getByTitle('Hide zeros', { exact: true }).click()
         const { cards: hidden } = await fanCards(page)
         expect(hidden.length).toBe(shown.length)
         for (let i = 0; i < shown.length; i++) {
@@ -205,7 +205,7 @@ test.describe('card fan full values', () => {
         }
 
         // Toggling back restores the texts at the same positions.
-        await page.getByTitle('Show zero cards', { exact: true }).click()
+        await page.getByTitle('Show zeros', { exact: true }).click()
         const { cards: restored } = await fanCards(page)
         expect(restored.map((i) => i.text)).toEqual(shown.map((i) => i.text))
         for (let i = 0; i < shown.length; i++) {
