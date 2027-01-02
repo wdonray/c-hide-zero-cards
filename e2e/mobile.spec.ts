@@ -283,7 +283,7 @@ test.describe('mobile layout', () => {
 
     // Every action carries a visible text label (no hover tooltips on touch).
     // Note: the zero button label names the next action ("Hide zeros"
-    // while zeros are shown), and the readout above the bar names the state.
+    // while zeros are shown); there is no visible state readout.
     for (const label of ['Roll', 'Hide zeros', 'Mix', 'Reset', 'Clear', 'Forms', 'More']) {
       await expect(bar.getByText(label, { exact: true })).toBeVisible()
     }
@@ -291,7 +291,8 @@ test.describe('mobile layout', () => {
     // The desktop toolbar is unmounted on mobile, so each control exists once.
     await expect(page.getByRole('button', { name: 'Roll, random number' })).toHaveCount(1)
     await expect(page.getByTitle('Hide zeros', { exact: true })).toHaveCount(1)
-    await expect(page.getByRole('status')).toHaveText('Zeros shown')
+    await expect(page.getByText('Zeros shown', { exact: true })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Hide zeros' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   test('cards are the hero: 54px font on mobile, stepping down at 8+ digits, vertically centered', async ({ page }) => {

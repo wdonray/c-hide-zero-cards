@@ -2,11 +2,11 @@ import { test, expect, type Page } from '@playwright/test'
 
 /**
  * Design audit (2027-01-01): the toggle label names the next action
- *   ("Hide zeros" while zeros are shown, "Show zeros" while hidden) and a
- *   separate, always-visible readout names the current state ("Zeros
- *   shown" / "Zeros hidden") on both breakpoints, in a reserved line that
- *   never shifts the fan. While cards are moved the toggle is disabled and
- *   the reason is visible text in that line, not only a tooltip.
+ *   ("Hide zeros" while zeros are shown, "Show zeros" while hidden) and
+ *   aria-pressed carries the state for screen readers. There is no
+ *   visible state readout (owner feedback: remove it fully). While cards
+ *   are moved the toggle is disabled and the reason is visible text in a
+ *   reserved line that never shifts the fan, not only a tooltip.
  * - 2026-10-05: Opening a dialog/sheet moves focus inside it but NOT onto the close
  *   button, so no focus ring flashes on the X. Focus management itself is
  *   preserved (WCAG 2.4.3).
@@ -38,50 +38,45 @@ test.describe('zero toggle status text', () => {
   test.describe('mobile', () => {
     test.use({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })
 
-    test('status text above the action bar reflects the toggle instantly', async ({ page }) => {
+    test('toggle label and aria-pressed reflect the state, with no visible readout', async ({ page }) => {
       await seed(page)
       await page.goto('/')
       await page.getByPlaceholder('Type a number').fill('1203')
 
-      const status = page.getByRole('status')
-      // Exactly one instance: the mobile bar owns it, the main content does not render it.
-      await expect(status).toHaveCount(1)
-      await expect(status).toHaveText('Zeros shown')
+      // No visible state readout anywhere; the label names the next action
+      // and aria-pressed carries the state.
+      await expect(page.getByText('Zeros shown', { exact: true })).toHaveCount(0)
+      await expect(page.getByText('Zeros hidden', { exact: true })).toHaveCount(0)
+      const toggle = page.getByRole('button', { name: 'Hide zeros' })
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false')
 
-      await page.getByRole('button', { name: 'Hide zeros' }).click()
-      await expect(status).toHaveText('Zeros hidden')
+      await toggle.click()
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByText('Zeros hidden', { exact: true })).toHaveCount(0)
 
       await page.getByRole('button', { name: 'Show zeros' }).click()
-      await expect(status).toHaveText('Zeros shown')
-
-      // Sits above the bottom action bar.
-      const statusBox = await status.boundingBox()
-      const navBox = await page.getByRole('navigation', { name: 'Quick actions' }).boundingBox()
-      expect(statusBox).not.toBeNull()
-      expect(navBox).not.toBeNull()
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-      expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(navBox!.y + 1)
+      await expect(page.getByRole('button', { name: 'Hide zeros' })).toHaveAttribute('aria-pressed', 'false')
     })
   })
 
   test.describe('desktop', () => {
     test.use({ viewport: { width: 1280, height: 800 } })
 
-    test('status readout is visible under the toolbar and tracks the toggle', async ({ page }) => {
+    test('toggle label and aria-pressed track the state, with no visible readout', async ({ page }) => {
       await seed(page)
       await page.goto('/')
       await page.getByPlaceholder('Type a number').fill('1203')
 
-      const status = page.getByRole('status')
-      await expect(status).toHaveCount(1)
-      await expect(status).toBeVisible()
-      await expect(status).toHaveText('Zeros shown')
+      await expect(page.getByText('Zeros shown', { exact: true })).toHaveCount(0)
+      await expect(page.getByText('Zeros hidden', { exact: true })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Hide zeros' })).toHaveAttribute('aria-pressed', 'false')
 
       // The label names the next action; after hiding, it offers Show zeros
-      // and the readout flips to the new state.
+      // and aria-pressed flips to the new state.
       await page.getByRole('button', { name: 'Hide zeros' }).click()
-      await expect(status).toHaveText('Zeros hidden')
       await expect(page.getByRole('button', { name: 'Show zeros' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByText('Zeros hidden', { exact: true })).toHaveCount(0)
     })
 
     test('hide-zeros toggle is disabled while cards are mixed (issue #141)', async ({ page }) => {
@@ -92,7 +87,7 @@ test.describe('zero toggle status text', () => {
       // At fan home the toggle works and is enabled. Hide zeros first.
       await page.getByRole('button', { name: 'Hide zeros' }).click()
       await expect(page.getByRole('button', { name: 'Show zeros' })).toBeEnabled()
-      await expect(page.getByRole('status')).toHaveText('Zeros hidden')
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toHaveAttribute('aria-pressed', 'true')
 
       // Mixed: displacing reveals zeros, so the toggle would be a visual
       // no-op. It is disabled, with the reason as visible text.
@@ -113,7 +108,7 @@ test.describe('zero toggle status text', () => {
       await expect(page.getByRole('button', { name: 'Show zeros' })).toBeDisabled()
       await page.getByRole('button', { name: 'Reset' }).click()
       await expect(page.getByRole('button', { name: 'Show zeros' })).toBeEnabled()
-      await expect(page.getByRole('status')).toHaveText('Zeros hidden')
+      await expect(page.getByRole('button', { name: 'Show zeros' })).toHaveAttribute('aria-pressed', 'true')
     })
 
     test('show-zeros reveal never flashes cards fully visible first (issue #148)', async ({ page }) => {

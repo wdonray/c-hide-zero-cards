@@ -81,8 +81,11 @@ export const NumberInput = forwardRef<NumberInputRef, NumberInputProps>(({ value
     // The hint line below the input is always rendered at a fixed height,
     // so the hint becoming error text never shifts the toolbar or the fan.
     // It is centered on the input and wider than it if needed, without
-    // widening the toolbar row.
-    <div id={NUMBER_INPUT_WRAP_ID} className="relative mt-1 shrink-0 pb-5">
+    // widening the toolbar row. pb-6 puts the hint on the toolbar's shared
+    // hint line: the 56px input centers in the 64px button row (mt-1), and
+    // the hint sits directly below that row, level with the disabled-toggle
+    // reason under Reset. One hint line total (owner feedback 2027-01-01).
+    <div id={NUMBER_INPUT_WRAP_ID} className="relative mt-1 shrink-0 pb-6">
       <Input
         ref={inputRef}
         id="number-input"

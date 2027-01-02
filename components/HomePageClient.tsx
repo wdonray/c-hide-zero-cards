@@ -227,9 +227,6 @@ export function HomePageClient() {
         aria-label="Interactive Place Value Cards"
       >
         <header className="flex flex-col items-center max-md:w-full">
-          {/* Desktop: the zero-state readout lives here, above the play
-              area. The number input now lives in the toolbar row above.
-              Mobile renders its own instance above the bottom action bar. */}
           {/* Mobile: the desktop toolbar (which holds the number input)
               unmounts below 768px, so mobile gets its own input instance
               here, above the play area. Only one instance is ever mounted,
