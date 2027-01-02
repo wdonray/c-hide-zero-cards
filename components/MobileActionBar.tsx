@@ -114,37 +114,49 @@ export function MobileActionBar() {
     focusNumberInput()
   }
 
-  // The toggle label names the next action; the readout strip above the bar
+  // The toggle label names the next action; the readout pill above the bar
   // names the current state. While cards are moved the toggle is disabled,
-  // and the reason sits in that same reserved strip, visible on touch
-  // devices where a tooltip would never show.
+  // and the reason joins that pill, visible on touch devices where a
+  // tooltip would never show. The pill overlays the workspace bottom edge
+  // instead of taking a layout row of its own (owner feedback 2027-01-01,
+  // matching the desktop hint-line readout).
   const zeroActionLabel = showZeroCards ? 'Hide zeros' : 'Show zeros'
   const zeroDisabledReason = cardsMoved && inputNumber ? `Reset cards to ${showZeroCards ? 'hide' : 'show'} zeros` : ''
 
   return (
     <>
-      {/* Reserved one-line strip: fixed height and fixed-width slots, so
-          the disabled reason appearing never shifts the fan or the bar.
-          The scatter area measures from this strip's top edge, so mixed
-          cards never cover it. */}
-      <div
-        id={MOBILE_ZERO_STATE_ID}
-        className="flex h-7 w-full shrink-0 items-center justify-center gap-2 bg-[#FFF6EC] px-3 dark:bg-[#1a1512]"
-        style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
-      >
-        <ZeroStateIndicator className="w-[92px] shrink-0 text-right text-[12px]" />
-        <span
-          id="zero-toggle-reason"
-          className="w-[196px] shrink-0 text-left text-[12px] leading-5 font-semibold whitespace-nowrap text-[#6B5D4F] dark:text-[#C9BBA8]"
-        >
-          {zeroDisabledReason}
-        </span>
-      </div>
       <nav
         id={MOBILE_ACTION_BAR_ID}
         aria-label="Quick actions"
-        className="z-50 w-full shrink-0 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden"
+        className="relative z-50 w-full shrink-0 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden"
       >
+        {/* Zero-state readout pill, overlaid above the bar and centered
+            over the Hide zeros column (second of seven), so it adds no
+            layout row and never shifts the fan or the bar. While cards
+            are moved the pill centers on screen to fit the reason. The
+            scatter area measures from this overlay's top edge, so mixed
+            cards never cover it. */}
+        <div
+          id={MOBILE_ZERO_STATE_ID}
+          className="pointer-events-none absolute inset-x-0 bottom-full flex h-7 items-center"
+          style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
+        >
+          <div
+            className={`absolute flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E8DCC8] bg-[#FFF6EC] px-3 py-0.5 whitespace-nowrap shadow-sm dark:border-[#5a4a3a] dark:bg-[#1a1512] ${
+              zeroDisabledReason ? 'left-1/2' : 'left-[22.5%]'
+            }`}
+          >
+            <ZeroStateIndicator className="w-[76px] shrink-0 text-center text-[12px]" />
+            {zeroDisabledReason && (
+              <span
+                id="zero-toggle-reason"
+                className="text-[12px] leading-5 font-semibold whitespace-nowrap text-[#6B5D4F] dark:text-[#C9BBA8]"
+              >
+                {zeroDisabledReason}
+              </span>
+            )}
+          </div>
+        </div>
         <div className="grid grid-cols-7 gap-0.5 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.375rem)]">
           <BarButton
             label="Roll"

@@ -7,8 +7,9 @@ import { cn } from '@/lib/utils'
  * Always-visible readout of the zero-cards state, separate from the toggle
  * button: the button label names the next action ("Hide zeros" while zeros
  * are shown), and this readout names the current state ("Zeros shown").
- * Rendered in a reserved line under the desktop toolbar and in a reserved
- * strip above the mobile action bar, so it never shifts the fan.
+ * Rendered on the desktop toolbar's shared hint line, centered under the
+ * Hide zeros button, and in a pill overlaid above the mobile action bar,
+ * so it never adds a row or shifts the fan.
  * role="status" announces changes to screen readers.
  */
 export function ZeroStateIndicator({ className }: { className?: string }) {
