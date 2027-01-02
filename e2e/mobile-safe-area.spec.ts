@@ -38,7 +38,9 @@ test.describe('mobile safe-area support', () => {
   })
 
   test('bottom action bar pads clear of the home indicator', async ({ page }) => {
-    const barInner = page.locator('nav[aria-label="Quick actions"] > div')
+    // The grid row specifically: the nav also holds the overlaid
+    // disabled-toggle reason strip as a sibling div.
+    const barInner = page.locator('nav[aria-label="Quick actions"] > div.grid')
     await expect(barInner).toBeVisible()
 
     // The safe-area rule is authored on the bar…
