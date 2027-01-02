@@ -23,15 +23,15 @@ export const NUMBER_INPUT_ID = 'number-input'
 export const NUMBER_INPUT_WRAP_ID = 'number-input-wrap'
 export const APP_FOOTER_ID = 'app-footer'
 export const MOBILE_ACTION_BAR_ID = 'mobile-action-bar'
-/** Reserved zero-state readout strip directly above the mobile action bar. */
-export const MOBILE_ZERO_STATE_ID = 'mobile-zero-state'
+/** Reserved strip above the mobile action bar for the disabled-toggle reason pill. */
+export const MOBILE_ZERO_REASON_ID = 'mobile-zero-reason'
 
 /**
  * Measure the scatter region from the visible chrome. The header side takes
  * the lowest visible bottom of the app header, toolbar, and number input
  * (the toolbar unmounts on mobile; a collapsed header measures zero height
  * and drops out); the footer side takes the highest visible top of the
- * footer (desktop; display:none on mobile), the mobile zero-state strip,
+ * footer (desktop; display:none on mobile), the mobile zero-reason strip,
  * and the mobile action bar (both unmounted on desktop). The number input
  * wrapper counts on the top side so scattered cards never cover the input's
  * hint line on mobile. The result is inset by 12px on every side so a
@@ -52,7 +52,7 @@ export function measureScatterArea(): ScatterArea | null {
     rectOf(NUMBER_INPUT_ID),
     rectOf(NUMBER_INPUT_WRAP_ID),
   ].filter((rect): rect is DOMRect => rect !== null)
-  const bottomRects = [rectOf(APP_FOOTER_ID), rectOf(MOBILE_ZERO_STATE_ID), rectOf(MOBILE_ACTION_BAR_ID)].filter(
+  const bottomRects = [rectOf(APP_FOOTER_ID), rectOf(MOBILE_ZERO_REASON_ID), rectOf(MOBILE_ACTION_BAR_ID)].filter(
     (rect): rect is DOMRect => rect !== null
   )
   if (topRects.length === 0 || bottomRects.length === 0) return null

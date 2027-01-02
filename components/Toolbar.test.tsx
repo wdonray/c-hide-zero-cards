@@ -84,21 +84,23 @@ describe('Toolbar', () => {
     expect(toggleZeroCards).toHaveBeenCalledTimes(1)
   })
 
-  it('offers Show zeros with a Zeros hidden readout while zeros are hidden', () => {
+  it('offers Show zeros, pressed, with no visible readout while zeros are hidden', () => {
     mockContext({ showZeroCards: false })
     render(<Toolbar />)
     const button = screen.getByRole('button', { name: 'Show zeros' })
     expect(button).toBeEnabled()
     expect(button).toHaveAttribute('title', 'Show zeros')
-    expect(screen.getByRole('status')).toHaveTextContent('Zeros hidden')
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Zeros hidden')).not.toBeInTheDocument()
   })
 
-  it('offers Hide zeros with a Zeros shown readout at fan home', () => {
+  it('offers Hide zeros, unpressed, with no visible readout at fan home', () => {
     render(<Toolbar />)
     const button = screen.getByRole('button', { name: 'Hide zeros' })
     expect(button).toBeEnabled()
     expect(button).toHaveAttribute('title', 'Hide zeros')
-    expect(screen.getByRole('status')).toHaveTextContent('Zeros shown')
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByText('Zeros shown')).not.toBeInTheDocument()
   })
 
   it('disables actions that need a number when the input is empty', () => {
@@ -115,7 +117,7 @@ describe('Toolbar', () => {
   // Owner decision 2026-10-16 (issue #141): the hide-zeros toggle is a
   // fan-home-only control. Scattered cards always reveal zeros (displacing
   // reveals), so the toggle would be a visual no-op there and is disabled.
-  // The reason is visible text in the reserved readout line, not only a
+  // The reason is visible text in the reserved hint line, not only a
   // tooltip. The preference itself is untouched and auto-restores on Reset.
   it('disables the hide-zeros toggle while cards are scattered, with a visible reason', () => {
     const toggleZeroCards = vi.fn()

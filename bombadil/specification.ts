@@ -177,22 +177,18 @@ const fanStatus = extract((state) => {
 })
 export const fanMatchesInput = always(() => fanStatus.current === 'ok')
 
-// Zero toggle labeling invariant (design audit): the button label names
-// the next action and the separate status readout names the current state,
-// on both breakpoints. "Hide zeros" pairs with "Zeros shown"; "Show
-// zeros" pairs with "Zeros hidden". The readout is always visible, never
-// sr-only. Mobile accessible names start with the visible label (for
-// example "Mix, scatter the cards"), and the random range options are
-// radios labeled "Up to X" with exactly one checked; the filtered click
-// actions above need no changes for those renames, since no excluded
-// label was renamed.
+// Zero toggle labeling invariant (design audit, owner feedback
+// 2027-01-01): the button label names the next action and aria-pressed
+// carries the state; there is no visible state readout. "Hide zeros"
+// pairs with aria-pressed="false"; "Show zeros" pairs with
+// aria-pressed="true", on both breakpoints. Mobile accessible names start
+// with the visible label (for example "Mix, scatter the cards"), and the
+// random range options are radios labeled "Up to X" with exactly one
+// checked; the filtered click actions above need no changes for those
+// renames, since no excluded label was renamed.
 const zeroToggleStatus = extract((state) => {
   const { document } = state
   if (state.window.location.pathname !== '/') return 'ok'
-  const readout = Array.from(document.querySelectorAll('[role="status"]'))
-    .map((el) => el.textContent?.trim())
-    .find((text) => text === 'Zeros shown' || text === 'Zeros hidden')
-  if (!readout) return 'ok' // mid-navigation / layout switch
   const toggle = Array.from(document.querySelectorAll('button')).find((button) =>
     /Hide zeros|Show zeros/.test(button.textContent ?? '')
   )
@@ -207,12 +203,17 @@ const zeroToggleStatus = extract((state) => {
           !span.classList.contains('invisible') && ['Hide zeros', 'Show zeros'].includes(span.textContent?.trim() ?? '')
       )
       ?.textContent?.trim() ?? toggle.textContent?.trim()
-  if (label === 'Hide zeros' && readout !== 'Zeros shown') {
-    return `toggle offers "Hide zeros" but readout says "${readout}"`
+  const pressed = toggle.getAttribute('aria-pressed')
+  if (label === 'Hide zeros' && pressed !== 'false') {
+    return `toggle offers "Hide zeros" but aria-pressed is "${pressed}"`
   }
-  if (label === 'Show zeros' && readout !== 'Zeros hidden') {
-    return `toggle offers "Show zeros" but readout says "${readout}"`
+  if (label === 'Show zeros' && pressed !== 'true') {
+    return `toggle offers "Show zeros" but aria-pressed is "${pressed}"`
   }
+  const readout = Array.from(document.querySelectorAll('p, span')).find((el) =>
+    ['Zeros shown', 'Zeros hidden'].includes(el.textContent?.trim() ?? '')
+  )
+  if (readout) return 'visible zero-state readout rendered'
   return 'ok'
 })
-export const zeroToggleLabelMatchesReadout = always(() => zeroToggleStatus.current === 'ok')
+export const zeroToggleLabelMatchesState = always(() => zeroToggleStatus.current === 'ok')

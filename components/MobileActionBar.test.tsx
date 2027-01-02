@@ -105,21 +105,21 @@ describe('MobileActionBar', () => {
     expect(screen.getByRole('button', { name: 'More actions' })).toBeInTheDocument()
   })
 
-  it('shows the Zeros shown readout visibly above the bar, with Hide zeros as the coral primary', () => {
+  it('shows no visible readout, with Hide zeros unpressed as the coral primary', () => {
     render(<MobileActionBar />)
-    const readout = screen.getByRole('status')
-    expect(readout).toHaveTextContent('Zeros shown')
-    expect(readout).not.toHaveClass('sr-only')
+    expect(screen.queryByText('Zeros shown')).not.toBeInTheDocument()
     // One coral primary, matching desktop: Hide zeros, not Roll.
-    expect(screen.getByRole('button', { name: 'Hide zeros' })).toHaveClass('bg-[#C14E33]')
+    const toggle = screen.getByRole('button', { name: 'Hide zeros' })
+    expect(toggle).toHaveClass('bg-[#C14E33]')
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByRole('button', { name: 'Roll, random number' })).not.toHaveClass('bg-[#C14E33]')
   })
 
-  it('offers Show zeros with a Zeros hidden readout while zeros are hidden', () => {
+  it('offers Show zeros, pressed, with no visible readout while zeros are hidden', () => {
     mockContext({ showZeroCards: false })
     render(<MobileActionBar />)
-    expect(screen.getByRole('button', { name: 'Show zeros' })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Zeros hidden')
+    expect(screen.getByRole('button', { name: 'Show zeros' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Zeros hidden')).not.toBeInTheDocument()
   })
 
   it('disables actions that need a number when the input is empty', () => {
@@ -188,7 +188,7 @@ describe('MobileActionBar', () => {
   // Owner decision 2026-10-16 (issue #141): the hide-zeros toggle is a
   // fan-home-only control. Scattered cards always reveal zeros (displacing
   // reveals), so the toggle would be a visual no-op there and is disabled.
-  // The reason is visible text in the readout strip, not only a tooltip
+  // The reason is visible text in the pill above the bar, not only a tooltip
   // (touch has no hover). The preference itself is untouched and
   // auto-restores on Reset.
   it('disables the hide-zeros toggle while cards are scattered, with a visible reason', () => {

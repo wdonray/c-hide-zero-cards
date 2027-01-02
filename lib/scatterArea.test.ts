@@ -7,7 +7,7 @@ import {
   NUMBER_INPUT_WRAP_ID,
   APP_FOOTER_ID,
   MOBILE_ACTION_BAR_ID,
-  MOBILE_ZERO_STATE_ID,
+  MOBILE_ZERO_REASON_ID,
 } from './scatterArea'
 
 function domRect(x: number, y: number, width: number, height: number): DOMRect {
@@ -50,9 +50,9 @@ describe('measureScatterArea', () => {
       // so the scatter starts under the hint, not under the input alone.
       [NUMBER_INPUT_WRAP_ID]: domRect(16, 72, 343, 76),
       [APP_FOOTER_ID]: domRect(0, 0, 0, 0),
-      // The zero-state readout strip sits above the action bar and bounds
-      // the scatter bottom, so mixed cards never cover the readout.
-      [MOBILE_ZERO_STATE_ID]: domRect(0, 566, 375, 28),
+      // The zero-reason strip sits above the action bar and bounds the
+      // scatter bottom, so mixed cards never cover the reason pill.
+      [MOBILE_ZERO_REASON_ID]: domRect(0, 566, 375, 28),
       [MOBILE_ACTION_BAR_ID]: domRect(0, 594, 375, 73),
     })
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375)

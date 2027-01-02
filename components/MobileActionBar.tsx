@@ -7,8 +7,7 @@ import { Layers } from 'lucide-react'
 import { useHeaderContext } from '@/lib/useHeaderContext'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { MobileMoreMenu } from './MobileMoreMenu'
-import { ZeroStateIndicator } from './ZeroStateIndicator'
-import { MOBILE_ACTION_BAR_ID, MOBILE_ZERO_STATE_ID } from '@/lib/scatterArea'
+import { MOBILE_ACTION_BAR_ID, MOBILE_ZERO_REASON_ID } from '@/lib/scatterArea'
 import { cn } from '@/lib/utils'
 
 function BarButton({
@@ -18,6 +17,7 @@ function BarButton({
   disabled,
   primary,
   ghost,
+  pressed,
   describedBy,
   children,
 }: {
@@ -32,6 +32,7 @@ function BarButton({
   disabled?: boolean
   primary?: boolean
   ghost?: boolean
+  pressed?: boolean
   describedBy?: string
   children: ReactNode
 }) {
@@ -40,6 +41,7 @@ function BarButton({
       type="button"
       title={accessibleName}
       aria-label={accessibleName}
+      aria-pressed={pressed}
       aria-describedby={describedBy}
       onClick={onClick}
       disabled={disabled}
@@ -114,12 +116,11 @@ export function MobileActionBar() {
     focusNumberInput()
   }
 
-  // The toggle label names the next action; the readout pill above the bar
-  // names the current state. While cards are moved the toggle is disabled,
-  // and the reason joins that pill, visible on touch devices where a
-  // tooltip would never show. The pill overlays the workspace bottom edge
-  // instead of taking a layout row of its own (owner feedback 2027-01-01,
-  // matching the desktop hint-line readout).
+  // The toggle label names the next action and aria-pressed carries the
+  // state for screen readers; there is no visible state readout (owner
+  // feedback 2027-01-01: remove it fully). While cards are moved the
+  // toggle is disabled, and the reason appears in a pill overlaid above
+  // the bar, visible on touch devices where a tooltip would never show.
   const zeroActionLabel = showZeroCards ? 'Hide zeros' : 'Show zeros'
   const zeroDisabledReason = cardsMoved && inputNumber ? `Reset cards to ${showZeroCards ? 'hide' : 'show'} zeros` : ''
 
@@ -130,32 +131,27 @@ export function MobileActionBar() {
         aria-label="Quick actions"
         className="relative z-50 w-full shrink-0 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 md:hidden"
       >
-        {/* Zero-state readout pill, overlaid above the bar and centered
-            over the Hide zeros column (second of seven), so it adds no
-            layout row and never shifts the fan or the bar. While cards
-            are moved the pill centers on screen to fit the reason. The
-            scatter area measures from this overlay's top edge, so mixed
-            cards never cover it. */}
+        {/* Disabled-toggle reason pill, overlaid above the bar and centered
+            on screen, shown only while cards are moved. The overlay strip
+            is always present (empty in the normal state) so it adds no
+            layout row, never shifts the fan or the bar, and the scatter
+            area measures from its top edge, so mixed cards never cover
+            the reason when it appears. */}
         <div
-          id={MOBILE_ZERO_STATE_ID}
+          id={MOBILE_ZERO_REASON_ID}
           className="pointer-events-none absolute inset-x-0 bottom-full flex h-7 items-center"
           style={{ fontFamily: 'var(--font-baloo), system-ui, sans-serif' }}
         >
-          <div
-            className={`absolute flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E8DCC8] bg-[#FFF6EC] px-3 py-0.5 whitespace-nowrap shadow-sm dark:border-[#5a4a3a] dark:bg-[#1a1512] ${
-              zeroDisabledReason ? 'left-1/2' : 'left-[22.5%]'
-            }`}
-          >
-            <ZeroStateIndicator className="w-[76px] shrink-0 text-center text-[12px]" />
-            {zeroDisabledReason && (
+          {zeroDisabledReason && (
+            <div className="absolute left-1/2 flex -translate-x-1/2 items-center rounded-full border border-[#E8DCC8] bg-[#FFF6EC] px-3 py-0.5 whitespace-nowrap shadow-sm dark:border-[#5a4a3a] dark:bg-[#1a1512]">
               <span
                 id="zero-toggle-reason"
                 className="text-[12px] leading-5 font-semibold whitespace-nowrap text-[#6B5D4F] dark:text-[#C9BBA8]"
               >
                 {zeroDisabledReason}
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         <div className="grid grid-cols-7 gap-0.5 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom),0.375rem)]">
           <BarButton
@@ -174,6 +170,7 @@ export function MobileActionBar() {
             accessibleName={zeroActionLabel}
             onClick={toggleZeroCards}
             disabled={!inputNumber || cardsMoved}
+            pressed={!showZeroCards}
             describedBy={zeroDisabledReason ? 'zero-toggle-reason' : undefined}
             primary
           >
